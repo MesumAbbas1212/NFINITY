@@ -56,10 +56,9 @@ try {
   );
   const beginning = page.locator(".brand-about-beginning");
   await expect(beginning).toHaveCSS("background-color", "rgb(236, 232, 222)");
-  await expect(beginning).toHaveCSS(
-    "border-top",
-    "1px solid rgb(214, 201, 173)",
-  );
+  const rule = "1px solid rgb(214, 201, 173)";
+  await expect(beginning).toHaveCSS("border-top", rule);
+  await expect(beginning).toHaveCSS("border-bottom", rule);
   await expect(page.locator(".brand-values")).toHaveCSS(
     "background-color",
     "rgba(0, 0, 0, 0)",
@@ -119,7 +118,14 @@ try {
     page.evaluate(() => {
       const rect = (s) => {
         const r = document.querySelector(s).getBoundingClientRect();
-        return { x: r.x, y: r.y, w: r.width, h: r.height, bottom: r.bottom };
+        return {
+          x: r.x,
+          y: r.y,
+          w: r.width,
+          h: r.height,
+          right: r.right,
+          bottom: r.bottom,
+        };
       };
       const e = document.querySelector(".brand-about-scroll"),
         c = getComputedStyle(e);
@@ -128,6 +134,9 @@ try {
         image: rect(".brand-about-art"),
         heading: rect(".brand-about-heading"),
         body: rect(".brand-about-scroll"),
+        band: rect(".brand-about-beginning"),
+        planner: rect(".brand-about-beginning-grid > :first-child"),
+        next: rect(".brand-next"),
         pageY: scrollY,
         scroll: e.scrollTop,
         range: e.scrollHeight - e.clientHeight,
@@ -202,7 +211,8 @@ try {
   console.log(
     "✓ Keyboard-focusable region, Page Down support, gold thumb, and thin gray track",
   );
-  for (const width of [1440, 853, 390, 320]) {
+  const widths = [1440, 1024, 853, 768, 390, 320];
+  for (const width of widths) {
     await page.setViewportSize({ width, height: width > 780 ? 1000 : 844 });
     await go();
     const f = await frame();
@@ -218,8 +228,19 @@ try {
       ),
     );
     assert(await pane.evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
-    if (width > 780) assert(Math.abs(f.left.y - f.image.y) < 1);
-    else assert(f.image.y >= f.left.bottom);
+    // The rules span the viewport; the content keeps the story's gutters.
+    assert.equal(f.band.x, 0);
+    assert.equal(f.band.w, width);
+    assert.equal(f.planner.x, f.left.x);
+    assert(Math.abs(f.next.right - f.image.right) < 1);
+    if (width > 780) {
+      assert(Math.abs(f.left.y - f.image.y) < 1);
+      assert.equal(f.next.x - f.planner.right, width > 1050 ? 100 : 40);
+    } else {
+      assert(f.image.y >= f.left.bottom);
+      assert.equal(f.next.x, f.planner.x);
+      assert.equal(f.next.y - f.planner.bottom, 35);
+    }
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await go();
@@ -228,7 +249,7 @@ try {
     animations: "disabled",
   });
   console.log(
-    "✓ Desktop/tablet alignment and readable mobile stacking at 1440, 853, 390, and 320px",
+    `✓ Full-width purpose band, aligned gutters and responsive stacking at ${widths.join(", ")}px`,
   );
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: "no-preference" });

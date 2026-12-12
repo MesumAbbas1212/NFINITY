@@ -1191,12 +1191,15 @@ h2 em {
 }
 .brand-about-beginning {
   background: #ece8de;
+  padding-block: 80px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.brand-about-beginning-grid {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   gap: 100px;
-  padding-block: 80px;
   align-items: center;
-  border-top: 1px solid var(--border);
 }
 .brand-about-beginning h2 {
   font-size: 40px;
@@ -2089,7 +2092,7 @@ h2 em {
     padding: 26px;
   }
   .brand-about-story,
-  .brand-about-beginning {
+  .brand-about-beginning-grid {
     gap: 40px;
   }
   .faq-page-layout {
@@ -2467,9 +2470,12 @@ h2 em {
     font-size: 28px;
   }
   .brand-about-story,
-  .brand-about-beginning {
+  .brand-about-beginning-grid {
     grid-template-columns: 1fr;
     gap: 35px;
+  }
+  .brand-about-story,
+  .brand-about-beginning {
     padding-block: 45px;
   }
   .brand-about-story h2,
