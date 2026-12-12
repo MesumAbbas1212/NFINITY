@@ -39,11 +39,7 @@ clean_band((0,63,853,449),[(64,40,330,306),(66,313,260,355)],'mountain-hero.png'
 clean_band((0,691,853,997),[(65,36,333,237),(68,244,234,283)],'featured-planner-scene.png')
 # The right-hand editorial illustration is kept intact, including its original lettering.
 im.crop((439,1000,853,1177)).save(folder/'reflection-mountains.png',optimize=True)
-# Transparent logo lifted from the reference's header.
-logo=im.crop((68,7,158,62)).convert('RGBA');a=np.array(logo);bg=np.median(np.vstack([a[:3,:,:3].reshape(-1,3),a[-3:,:,:3].reshape(-1,3),a[:,:3,:3].reshape(-1,3),a[:,-3:,:3].reshape(-1,3)]),axis=0)
-diff=np.max(np.abs(a[:,:,:3].astype(float)-bg),axis=2)
-a[:,:,3]=np.clip((diff-8)/12*255,0,255).astype(np.uint8)
-Image.fromarray(a).save(folder/'vault-logo.png',optimize=True)
+# create-hd-assets.py owns vault-logo.png; never extract it from the screenshot.
 # Product cut-out: actual supplied cover, rather than a differently colored AI mockup.
 box=(394,695,624,994);book=im.crop(box).convert('RGBA');mask=Image.new('L',book.size,0)
 points=[(411,716),(596,699),(610,707),(619,980),(412,990),(398,980),(396,736)]

@@ -2,7 +2,7 @@
 
 Reference: `resources/design-reference.jpeg` (853 × 1280).
 
-The homepage is reconstructed from the supplied composition using real HTML copy and functional controls. Its mountain scene, planner cover, logo, and right-hand Reflection illustration come from that reference. Screenshot text on the left of the photographic bands is replaced by live text; the low-detail backdrop behind it is reconstructed. The original right-hand photography and cover artwork remain intact.
+The homepage is reconstructed from the supplied composition using real HTML copy and functional controls. Its mountain scene, planner cover, and right-hand Reflection illustration come from that reference. Screenshot text on the left of the photographic bands is replaced by live text; the low-detail backdrop behind it is reconstructed. The original right-hand photography and cover artwork remain intact.
 
 ## Desktop composition
 
@@ -46,7 +46,7 @@ About, Reflection, Contact, and FAQ use a navy title band, gold emphasis, ivory 
 
 ## Reference artwork resolution
 
-The supplied reference is a compressed 853px-wide JPEG. In release 2.4, its artwork is preserved and upscaled/sharpened into responsive 4K-sized files; no generative scene recreation or color grading was used. The logo now comes from the larger owner-supplied original. The original cover/scene detail remains limited by the screenshot; true native-resolution source artwork can improve it further. See CART-AND-HD.md.
+The supplied reference is a compressed 853px-wide JPEG. In release 2.4, its artwork is preserved and upscaled/sharpened into responsive 4K-sized files; no generative scene recreation or color grading was used. The header and footer logo comes from the separate transparent master at `resources/brand/logo-master.png`. The original cover/scene detail remains limited by the screenshot; true native-resolution source artwork can improve it further. See CART-AND-HD.md.
 
 ## Verification
 

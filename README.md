@@ -65,7 +65,7 @@ The product-detail screen no longer shows the Standard/Premium selector or price
 
 The cart stores only selected product IDs in browser local storage, survives a refresh, prevents duplicate copies, and supports removal. A server quote supplies current catalog prices. Checkout requires an account, verifies active items and prices on the server, and writes all orders atomically. Reusing the same cart checkout reference does not create duplicate orders. Mixed/changed requests or another user's checkout reference are rejected. Single-item checkout opens its receipt; multiple items open the protected downloads in the personal vault. **Payment is still simulated.** Cart selections are browser-local, not an account-synchronized cart service.
 
-The existing artwork was preserved and enlarged/sharpened into responsive, 4K-sized WebP assets. **This is upscaling, not recovery of genuine native-4K detail.** The larger supplied logo replaces the tiny masthead/footer logo and the featured banner's logo stamp. Responsive sources are reused across Home, About, product cards, the gallery, cart, and checkout. The embedded lettering/artwork has not been generatively redesigned.
+The existing artwork was preserved and enlarged/sharpened into responsive, 4K-sized WebP assets. **This is upscaling, not recovery of genuine native-4K detail.** The header and footer use the transparent logo from `resources/brand/logo-master.png`. The favicon uses only its infinity mark. Responsive sources are reused across Home, About, product cards, the gallery, cart, and checkout. The embedded lettering/artwork has not been generatively redesigned.
 
 See `docs/CART-AND-HD.md`. The downloadable product PDFs and their backend prices are unchanged.
 

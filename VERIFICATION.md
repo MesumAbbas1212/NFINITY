@@ -13,7 +13,7 @@ Verified **October 17, 2026** against the production-built demo application. Liv
 - Server tests cover authoritative USD/PKR totals, tampered-price rejection by calculation, invalid/duplicate item validation, atomic failure, idempotent replay, changed-request rejection, and cross-user reference rejection.
 - The product brand label measures 13px / weight 700. Product-information h3/h4 headings measure 13px / weight 700 / rgb(181,126,49), matching #b57e31.
 - Four artwork masters have 3840px long edges (wide scenes are 3840px wide). Responsive smaller derivatives are served via srcset.
-- The logo uses the larger 1254×1254 owner-supplied original and replaces the prior small screenshot crop in the masthead/footer and featured stamp.
+- Logo update (December 12, 2026): the header and footer use the transparent 2000×2000 master. The 512×512 favicon contains the infinity mark alone.
 - Artwork is preserved, upscaled, and sharpened. This is not a claim that missing source detail was recovered or that the artwork is natively 4K.
 - Home, About, product/gallery, cart, and responsive image-source usage were checked. No horizontal overflow was found in the tested desktop/mobile views.
 - The reference-layout, gallery, product-information, motion, API (91 assertions), and account/commerce browser suites passed after the cart-flow update.

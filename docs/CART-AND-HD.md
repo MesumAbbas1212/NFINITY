@@ -32,8 +32,8 @@ The owner selected **preserve the exact artwork**, rather than recreate it with 
 - The wide artwork has 3840px-wide variants. The portrait cover reaches a 3840px long edge.
 - Smaller responsive variants reduce unnecessary downloads.
 - WebP delivery is optimized at high quality; there is no color grading or scene redesign.
-- The new masthead/footer logo uses the supplied 1254×1254 original, cropped/matted into a transparent asset. This provides genuine extra logo detail compared with the old screenshot crop.
-- The old prominent logo stamp in the featured banner is replaced with that supplied logo. Printed elements inside the original cover artwork otherwise remain preserved.
+- The header and footer use the 1550×843 crop of `resources/brand/logo-master.png`. The supplied 2000×2000 PNG is already transparent; no background removal is needed.
+- The PNG fallback preserves that crop. The responsive WebPs are 360×196, 720×392 and 1440×783. The 512×512 transparent favicon uses the infinity mark alone.
 
 **4K-sized output is not native-4K detail.** The original screenshot still limits the texture and embedded type detail available in the mountain, reflection, and cover imagery. Native source photographs/cover artwork would improve them further.
 
@@ -46,5 +46,7 @@ The owner selected **preserve the exact artwork**, rather than recreate it with 
 - `scripts/create-hd-assets.py` — reproducible upscaling/logo preparation
 - `scripts/create-product-media.py` — edition-neutral sample page/video previews
 - `scripts/cart-test.js`, `scripts/assets-test.js`
+
+To rebuild just the logo, favicon and logo manifest entry, run `python3 scripts/create-hd-assets.py --logo-only` with Pillow and WebP support.
 
 The image preparation scripts require Pillow, NumPy, OpenCV, PyMuPDF, and imageio-ffmpeg. Their generated assets are already included; ordinary Node deployment does not require Python.

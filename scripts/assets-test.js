@@ -14,23 +14,46 @@ try {
   });
   const p = await c.newPage();
   await p.goto(base, { waitUntil: "networkidle" });
+  const checkImage = async (url, width, height, transparent = false) => {
+    assert(fs.existsSync("public" + url));
+    const actual = await p.evaluate(async (url) => {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const ctx = document.createElement("canvas").getContext("2d");
+      ctx.drawImage(image, 0, 0);
+      return {
+        size: [image.naturalWidth, image.naturalHeight],
+        cornerAlpha: ctx.getImageData(0, 0, 1, 1).data[3],
+      };
+    }, url);
+    assert.deepEqual(actual.size, [width, height], url);
+    if (transparent) assert.equal(actual.cornerAlpha, 0, url);
+  };
+  const logo = manifest.assets["vault-logo"];
+  assert.deepEqual(logo.sourceSize, [2000, 2000]);
+  assert.deepEqual(
+    logo.variants.map(({ width, height }) => [width, height]),
+    [
+      [360, 196],
+      [720, 392],
+      [1440, 783],
+    ],
+  );
   for (const [name, entry] of Object.entries(manifest.assets)) {
-    const largest = entry.variants.at(-1);
-    assert(fs.existsSync("public/images/reference-hd/" + largest.file));
-    const actual = await p.evaluate(
-      (url) =>
-        new Promise((resolve, reject) => {
-          const image = new Image();
-          image.onload = () =>
-            resolve([image.naturalWidth, image.naturalHeight]);
-          image.onerror = reject;
-          image.src = url;
-        }),
-      "/images/reference-hd/" + largest.file,
-    );
-    assert.deepEqual(actual, [largest.width, largest.height]);
-    if (name !== "vault-logo") assert.equal(Math.max(...actual), 3840);
+    const isLogo = name === "vault-logo";
+    const variants = isLogo ? entry.variants : [entry.variants.at(-1)];
+    for (const { file, width, height } of variants) {
+      await checkImage("/images/reference-hd/" + file, width, height, isLogo);
+      if (!isLogo) assert.equal(Math.max(width, height), 3840);
+    }
   }
+  await checkImage("/images/reference/vault-logo.png", 1550, 843, true);
+  await checkImage("/favicon.png", 512, 512, true);
+  assert.equal(
+    await p.locator('.reference-brand img[width="90"][height="49"]').count(),
+    2,
+  );
   const sources = await p
     .locator(
       ".reference-brand img,.reference-hero-art,.reference-feature-image,.reference-ideas-art img",
@@ -85,7 +108,7 @@ try {
     ),
   );
   console.log(
-    "PASS — 4K-sized image masters, genuine higher-resolution logo source, responsive delivery, and reuse on Home/About/Products.",
+    "PASS — 4K-sized image masters, transparent logo and favicon, responsive delivery, and reuse on Home/About/Products.",
   );
   console.log(
     "Quality boundary: preserved/upscaled artwork, not newly recovered native 4K detail.",

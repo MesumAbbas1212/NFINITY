@@ -4,27 +4,28 @@
   "assets": {
     "vault-logo": {
       "sourceSize": [
-        1254,
-        1254
+        2000,
+        2000
       ],
       "variants": [
         {
           "file": "vault-logo-360.webp",
           "width": 360,
-          "height": 220
+          "height": 196
         },
         {
           "file": "vault-logo-720.webp",
           "width": 720,
-          "height": 440
+          "height": 392
         },
         {
           "file": "vault-logo-1440.webp",
           "width": 1440,
-          "height": 880
+          "height": 783
         }
       ],
-      "source": "Higher-resolution owner-supplied logo; original colors retained."
+      "source": "resources/brand/logo-master.png",
+      "sourceSha256": "713cc563e8272de5cb04bc4bbe4b01c1f926315fd7b38c3a451607dcdaa5dd4a"
     },
     "mountain-hero": {
       "sourceSize": [

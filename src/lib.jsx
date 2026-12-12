@@ -229,7 +229,7 @@ export function Logo({ light = false }) {
         {...artwork("vault-logo", "(max-width: 780px) 110px, 11vw")}
         alt="NFYNYTY VAULT"
         width="90"
-        height="55"
+        height="49"
       />
     </Link>
   );
