@@ -1309,8 +1309,12 @@ h2 em {
   line-height: 1.45;
   color: var(--navy);
 }
+/* Reflection + Contact only. */
+.connect-page {
+  background: #ebe7df;
+}
 .connect-form-card {
-  background: #fffefa;
+  background: #ffffff;
   border: 1px solid #d9d0bf;
   padding: 40px;
 }
