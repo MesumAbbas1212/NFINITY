@@ -123,9 +123,28 @@ try {
 
   // Verify default Step 1 slider math ($55 original, $35 chosen, Save $20 (36% OFF), $5 bonus -> $25 savings, $30.00 total)
   const priceValue = page.getByTestId("chosen-price-value");
-  const expectPrice = async (value, color) => {
+  const slider = page.getByRole("slider", { name: "You Choose the Price" });
+  const steps = page.locator(".cart-slider-step");
+  const offer = page.locator(".cart-special-banner");
+  const chooserHeight = () =>
+    page.locator(".cart-price-chooser").evaluate((el) => el.offsetHeight);
+  const expectPrice = async (value, color, opacity = 0) => {
     await expect(priceValue).toHaveText(`$${value}`);
     await expect(priceValue).toHaveCSS("color", color);
+    await expect(steps.first()).toHaveCSS("color", color);
+    await expect(steps.last()).toHaveCSS("color", color);
+    const track = await slider.evaluate(
+      (el) => getComputedStyle(el).backgroundImage,
+    );
+    assert(
+      track.includes(color),
+      `Unexpected track fill at $${value}: ${track}`,
+    );
+    await expect(offer).toHaveCSS("opacity", String(opacity));
+    assert.equal(
+      await offer.getAttribute("aria-hidden"),
+      opacity === 0 ? "true" : null,
+    );
   };
   const neutral = "rgb(255, 255, 255)";
   await expect(page.locator(".cart-chosen-price")).toHaveAttribute(
@@ -150,7 +169,7 @@ try {
   await page
     .getByRole("button", { name: "Decrease chosen price", exact: true })
     .click();
-  await expectPrice(34, "rgb(245, 253, 250)");
+  await expectPrice(34, "rgb(245, 253, 250)", 0.05);
   const tick34 = await page.evaluate(() => window.__nfynytyLastTick);
   assert.equal(tick34.price, 34);
   assert.equal(tick34.count, 1);
@@ -159,9 +178,8 @@ try {
   await page.getByRole("button", { name: "Increase chosen price" }).click();
   await expectPrice(35, neutral);
 
-  const slider = page.getByRole("slider", { name: "You Choose the Price" });
   await slider.fill("25");
-  await expectPrice(25, "rgb(154, 233, 204)");
+  await expectPrice(25, "rgb(154, 233, 204)", 0.5);
   await expect(page.getByTestId("slider-savings-box")).toContainText(
     "Save $30",
   );
@@ -180,17 +198,20 @@ try {
     "Pitch must scale upward as price decreases",
   );
 
-  // Check gradual tints near both ends and across the neutral midpoint.
-  for (const [value, color] of [
-    [15, "rgb(52, 211, 153)"],
-    [16, "rgb(62, 213, 158)"],
-    [35, neutral],
-    [45, "rgb(247, 162, 162)"],
-    [54, "rgb(240, 77, 77)"],
-    [55, "rgb(239, 68, 68)"],
+  // The offer fades without changing the $5 discount.
+  for (const [value, color, opacity] of [
+    [15, "rgb(52, 211, 153)", 1],
+    [16, "rgb(62, 213, 158)", 0.95],
+    [35, neutral, 0],
+    [45, "rgb(247, 162, 162)", 0],
+    [54, "rgb(240, 77, 77)", 0],
+    [55, "rgb(239, 68, 68)", 0],
   ]) {
     await slider.fill(String(value));
-    await expectPrice(value, color);
+    await expectPrice(value, color, opacity);
+    await expect(page.getByTestId("step1-total-usd")).toHaveText(
+      `$${value - 5}.00`,
+    );
   }
 
   // Reloading keeps the item but resets the price to the midpoint.
@@ -212,7 +233,7 @@ try {
   await page.waitForURL("**/cart");
   await expect(page.locator(".cart-item")).toHaveCount(1);
   await slider.fill("25");
-  await expectPrice(25, "rgb(154, 233, 204)");
+  await expectPrice(25, "rgb(154, 233, 204)", 0.5);
   await page.screenshot({
     path: path.join(out, "cart-step1-desktop.png"),
     fullPage: true,
@@ -467,6 +488,18 @@ try {
       "/cart?step=2",
     ]) {
       await page.goto(base + route, { waitUntil: "networkidle" });
+      if (route === "/cart") {
+        // Revealing/hiding the offer must not move the order summary.
+        const height = await chooserHeight();
+        for (const key of ["Home", "End"]) {
+          await slider.press(key);
+          assert.equal(
+            await chooserHeight(),
+            height,
+            `Slider resized at ${w}px`,
+          );
+        }
+      }
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth + 1,
       );

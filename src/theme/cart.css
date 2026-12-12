@@ -436,9 +436,10 @@
   height: 34px;
   flex-shrink: 0;
   border-radius: 999px;
-  border: 1px solid rgba(245, 184, 98, 0.4);
+  border: 1px solid
+    color-mix(in srgb, var(--price-tone, #ffffff) 45%, transparent);
   background: rgba(255, 255, 255, 0.07);
-  color: #f5f4f0;
+  color: var(--price-tone, #ffffff);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -446,8 +447,8 @@
 }
 
 .cart-slider-step:hover:not(:disabled) {
-  background: rgba(245, 184, 98, 0.2);
-  color: #f5b862;
+  background: color-mix(in srgb, var(--price-tone, #ffffff) 20%, transparent);
+  color: var(--price-tone, #ffffff);
 }
 
 .cart-slider-step:disabled {
@@ -470,8 +471,8 @@
   border-radius: 999px;
   background: linear-gradient(
     90deg,
-    #f5b862 0%,
-    #f5b862 var(--slider-pct, 50%),
+    var(--price-tone, #ffffff) 0%,
+    var(--price-tone, #ffffff) var(--slider-pct, 50%),
     rgba(255, 255, 255, 0.18) var(--slider-pct, 50%),
     rgba(255, 255, 255, 0.18) 100%
   );
@@ -479,8 +480,9 @@
   cursor: pointer;
 }
 
+.cart-slider-step:focus-visible,
 .cart-price-range:focus-visible {
-  outline: 2px solid #f5b862;
+  outline: 2px solid var(--price-tone, #ffffff);
   outline-offset: 5px;
 }
 
@@ -490,8 +492,12 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: radial-gradient(circle, #081627 0 32%, #f5b862 35% 100%);
-  border: 2px solid #fff6e5;
+  background: radial-gradient(
+    circle,
+    #081627 0 32%,
+    var(--price-tone, #ffffff) 35% 100%
+  );
+  border: 2px solid #ffffff;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
   cursor: grab;
 }
@@ -500,8 +506,12 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: radial-gradient(circle, #081627 0 32%, #f5b862 35% 100%);
-  border: 2px solid #fff6e5;
+  background: radial-gradient(
+    circle,
+    #081627 0 32%,
+    var(--price-tone, #ffffff) 35% 100%
+  );
+  border: 2px solid #ffffff;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
   cursor: grab;
 }
@@ -586,6 +596,9 @@
 }
 
 .cart-special-total strong {
+  /* Reserve the full dollar amount so the pill never changes flex rows. */
+  display: inline-block;
+  min-width: 3ch;
   color: #f5b862;
   font-weight: 700;
 }
@@ -1200,6 +1213,12 @@
     animation: cart-step-enter 0.36s cubic-bezier(0.25, 1, 0.5, 1);
   }
 
+  .cart-special-banner {
+    transition:
+      opacity 120ms linear,
+      transform 120ms linear;
+  }
+
   .cart-proceed-btn,
   .cart-pay-now-btn,
   .cart-slider-step,
@@ -1259,6 +1278,11 @@
 
   .cart-price-chooser {
     padding: 18px 14px;
+  }
+
+  /* Keep two-digit savings on one line even at 320px. */
+  .cart-price-stat--savings {
+    padding-inline: 6px;
   }
 
   .cart-provider-card {

@@ -43,18 +43,29 @@ import {
 const PRICE_TONE_NEUTRAL = [255, 255, 255];
 const PRICE_TONE_HIGH = [239, 68, 68];
 const PRICE_TONE_LOW = [52, 211, 153];
+const SLIDER_MIDPOINT = (SLIDER_MIN_PRICE + SLIDER_MAX_PRICE) / 2;
+const SLIDER_HALF_RANGE = (SLIDER_MAX_PRICE - SLIDER_MIN_PRICE) / 2;
 
 // Neutral at the track midpoint; red toward the max, green toward the min.
 function priceTone(value) {
-  const midpoint = (SLIDER_MIN_PRICE + SLIDER_MAX_PRICE) / 2;
-  const halfRange = (SLIDER_MAX_PRICE - SLIDER_MIN_PRICE) / 2;
-  const position = Math.max(-1, Math.min(1, (value - midpoint) / halfRange));
+  const position = Math.max(
+    -1,
+    Math.min(1, (value - SLIDER_MIDPOINT) / SLIDER_HALF_RANGE),
+  );
   const target = position > 0 ? PRICE_TONE_HIGH : PRICE_TONE_LOW;
   const intensity = Math.abs(position);
   const rgb = PRICE_TONE_NEUTRAL.map((channel, i) =>
     Math.round(channel + (target[i] - channel) * intensity),
   );
   return `rgb(${rgb.join(", ")})`;
+}
+
+// Reveal only the banner below the midpoint; the discount always applies.
+function offerReveal(value) {
+  return Math.max(
+    0,
+    Math.min(1, (SLIDER_MIDPOINT - value) / SLIDER_HALF_RANGE),
+  );
 }
 
 const PAYMENT_CATEGORIES = [
@@ -269,6 +280,7 @@ export function Cart() {
     setNotice("Unavailable items were removed from your cart.");
   };
 
+  const reveal = offerReveal(chosenPrice);
   const sliderSavings = SLIDER_ORIGINAL_PRICE - chosenPrice;
   const percentOff = Math.round((sliderSavings / SLIDER_ORIGINAL_PRICE) * 100);
   const totalSavings = sliderSavings + SLIDER_SPECIAL_DISCOUNT;
@@ -538,6 +550,7 @@ export function Cart() {
                 <section
                   className="cart-price-chooser"
                   aria-labelledby="choose-price-heading"
+                  style={{ "--price-tone": priceTone(chosenPrice) }}
                 >
                   <div className="cart-price-chooser-header">
                     <h3 id="choose-price-heading">You Choose the Price</h3>
@@ -602,11 +615,7 @@ export function Cart() {
                         </button>
                       </div>
 
-                      <div
-                        className="cart-chosen-price"
-                        aria-live="polite"
-                        style={{ "--price-tone": priceTone(chosenPrice) }}
-                      >
+                      <div className="cart-chosen-price" aria-live="polite">
                         <strong data-testid="chosen-price-value">
                           ${chosenPrice}
                         </strong>
@@ -623,7 +632,14 @@ export function Cart() {
                     </div>
                   </div>
 
-                  <div className="cart-special-banner">
+                  <div
+                    className="cart-special-banner"
+                    style={{
+                      opacity: reveal,
+                      transform: `translateY(${(1 - reveal) * 6}px)`,
+                    }}
+                    aria-hidden={reveal === 0 ? "true" : undefined}
+                  >
                     <div className="cart-special-banner-left">
                       <span className="cart-special-icon" aria-hidden="true">
                         <Gift size={18} />
