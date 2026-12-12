@@ -89,7 +89,7 @@ To check the source against the PDF, install `pypdf` and run `python scripts/che
 
 ## About-page reading pane
 
-The “THE PURPOSE BEHIND THE VAULT” section uses the exact overview pasted in the change request, including all five Vault descriptions. Its headings stay above the scrollable body, and the full left column and mountain image share a 480px height. The reading pane uses a thin `#d4af37` scrollbar, contained wheel scrolling, and keyboard access. Mobile layouts retain their responsive stacking, and printing exposes the full text.
+The “THE PURPOSE BEHIND THE VAULT” section uses the exact overview pasted in the change request, including both Vault descriptions. Its headings stay above the scrollable body, and the full left column and mountain image share a 480px height. The reading pane uses a thin `#d4af37` scrollbar, contained wheel scrolling, and keyboard access. Mobile layouts retain their responsive stacking, and printing exposes the full text.
 
 The content lives in `src/content/brand-overview.js`, rendered by `src/components/BrandOverview.jsx`. Change `--brand-story-height` in `src/theme/reference.css` to resize both columns together. See `docs/ABOUT-OVERVIEW.md`.
 

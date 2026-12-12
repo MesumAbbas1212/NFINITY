@@ -59,7 +59,7 @@ Command: `npm run test:gallery`. The full 91-assertion API suite, account/commer
 
 **PASS — targeted scroll, content, layout, and accessibility checks.**
 
-- Full pasted overview is rendered, including all four internal section headings and five Vault descriptions.
+- Full pasted overview is rendered, including all four internal section headings and both Vault descriptions.
 - Desktop text and image boxes both measure 480px, with matching top and bottom edges.
 - Only the body scrolls; heading positions and image position remain unchanged.
 - Mouse-wheel scrolling stays in the reading pane, including at its lower boundary; the document scroll position is unchanged.

@@ -42,7 +42,7 @@ The prior green values in the base CSS have been replaced, and the new design sy
 
 ## New screens
 
-About, Reflection, Contact, and FAQ use a navy title band, gold emphasis, white content surfaces, serif headings, thin gold dividers, and gold CTAs. Contact/Reflection submissions are private, validated, consent-recorded database entries. The administrator inbox supports review, archive, and confirmed deletion.
+About, Reflection, Contact, and FAQ use a navy title band, gold emphasis, light content surfaces (the About purpose band is `#ece8de`; Reflection and Contact wrap white cards in `#EBE7DF`), serif headings, thin gold dividers, and gold CTAs. Contact/Reflection submissions are private, validated, consent-recorded database entries. The administrator inbox supports review, archive, and confirmed deletion.
 
 ## Reference artwork resolution
 

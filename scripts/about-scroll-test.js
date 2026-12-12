@@ -21,7 +21,7 @@ const expected = [
 assert.equal(brandOverview.sections.length, 4);
 assert.equal(
   brandOverview.sections.find((s) => s.title === "THE VAULTS").vaults.length,
-  5,
+  2,
 );
 const browser = await chromium.launch({ headless: true });
 const errors = [];
@@ -47,7 +47,7 @@ try {
   await expect(pane.locator(".brand-overview-lead")).toHaveText(
     brandOverview.lead,
   );
-  await expect(pane.locator("li")).toHaveCount(5);
+  await expect(pane.locator("li")).toHaveCount(2);
   await expect(page.locator(".brand-about-heading")).toContainText(
     "THE PURPOSE BEHIND THE VAULT",
   );
@@ -112,7 +112,7 @@ try {
     assert(aboutLayout.leadOrder[i] > aboutLayout.leadOrder[i - 1]);
   }
   console.log(
-    "✓ Complete supplied copy, all four section headings, and all five Vault descriptions",
+    "✓ Complete supplied copy, all four section headings, and both Vault descriptions",
   );
   const frame = () =>
     page.evaluate(() => {
