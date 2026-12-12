@@ -40,6 +40,23 @@ import {
   playPriceSliderTick,
 } from "../utils/sliderAudio";
 
+const PRICE_TONE_NEUTRAL = [255, 255, 255];
+const PRICE_TONE_HIGH = [239, 68, 68];
+const PRICE_TONE_LOW = [52, 211, 153];
+
+// Neutral at the track midpoint; red toward the max, green toward the min.
+function priceTone(value) {
+  const midpoint = (SLIDER_MIN_PRICE + SLIDER_MAX_PRICE) / 2;
+  const halfRange = (SLIDER_MAX_PRICE - SLIDER_MIN_PRICE) / 2;
+  const position = Math.max(-1, Math.min(1, (value - midpoint) / halfRange));
+  const target = position > 0 ? PRICE_TONE_HIGH : PRICE_TONE_LOW;
+  const intensity = Math.abs(position);
+  const rgb = PRICE_TONE_NEUTRAL.map((channel, i) =>
+    Math.round(channel + (target[i] - channel) * intensity),
+  );
+  return `rgb(${rgb.join(", ")})`;
+}
+
 const PAYMENT_CATEGORIES = [
   { id: "international", label: "International", defaultMethod: "payoneer" },
   { id: "crypto", label: "Crypto", defaultMethod: "crypto" },
@@ -585,7 +602,11 @@ export function Cart() {
                         </button>
                       </div>
 
-                      <div className="cart-chosen-price" aria-live="polite">
+                      <div
+                        className="cart-chosen-price"
+                        aria-live="polite"
+                        style={{ "--price-tone": priceTone(chosenPrice) }}
+                      >
                         <strong data-testid="chosen-price-value">
                           ${chosenPrice}
                         </strong>

@@ -517,7 +517,7 @@
   font-family: var(--sans);
   font-size: 34px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--price-tone, #ffffff);
   letter-spacing: -0.5px;
 }
 
