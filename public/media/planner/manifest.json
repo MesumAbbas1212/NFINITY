@@ -1,0 +1,26 @@
+{
+  "standard": {
+    "source": "resources/downloads/planner-standard.pdf",
+    "images": [
+      "standard-daily.png",
+      "standard-weekly.png",
+      "standard-monthly.png"
+    ],
+    "video": "standard-sample-preview.mp4",
+    "durationSeconds": 16,
+    "audio": false,
+    "purpose": "Labeled preview of the existing demo PDFs; not a new final product."
+  },
+  "premium": {
+    "source": "resources/downloads/planner-premium.pdf",
+    "images": [
+      "premium-excuse-breaker.png",
+      "premium-focus.png",
+      "premium-reset.png"
+    ],
+    "video": "premium-sample-preview.mp4",
+    "durationSeconds": 16,
+    "audio": false,
+    "purpose": "Labeled preview of the existing demo PDFs; not a new final product."
+  }
+}

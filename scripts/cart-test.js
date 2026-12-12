@@ -1,0 +1,441 @@
+import assert from "node:assert/strict";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { chromium, expect } from "@playwright/test";
+
+const base = process.env.TEST_URL || "http://localhost:3000";
+const out = path.resolve("qa-artifacts/cart");
+fs.mkdirSync(out, { recursive: true });
+const errors = [];
+const prefix = "cart-" + Date.now();
+const browser = await chromium.launch({ headless: true });
+
+class Client {
+  constructor() {
+    this.cookies = new Map();
+  }
+  async req(method, url, body, expected = [200, 201]) {
+    const headers = { "X-Vault-Request": "1" };
+    if (body !== undefined) headers["Content-Type"] = "application/json";
+    if (this.cookies.size)
+      headers.Cookie = [...this.cookies]
+        .map(([k, v]) => `${k}=${v}`)
+        .join("; ");
+    const res = await fetch(base + url, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    for (const c of res.headers.getSetCookie?.() || []) {
+      const [pair] = c.split(";");
+      const idx = pair.indexOf("=");
+      this.cookies.set(pair.slice(0, idx), pair.slice(idx + 1));
+    }
+    const data = await res.json();
+    assert(
+      expected.includes(res.status),
+      `${method} ${url} -> ${res.status}: ${JSON.stringify(data)}`,
+    );
+    return data;
+  }
+}
+
+try {
+  const ctx = await browser.newContext({
+    viewport: { width: 1440, height: 1000 },
+  });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  await page.goto(base + "/products", { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator(".tier-selector")).toHaveCount(0);
+  await expect(page.locator(".product-purchase-box")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Add to cart", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /Buy now/i })).toHaveCount(0);
+  const text = await page.locator(".product-detail").innerText();
+  assert(!/Standard|Premium|\$12|PKR\s*3,390/.test(text));
+
+  // Verify 3-column summary feature card directly above Product Details
+  await expect(page.locator(".product-summary-card")).toHaveCount(1);
+  await expect(page.locator(".product-summary-column")).toHaveCount(3);
+  await expect(page.locator(".product-summary-label")).toHaveText([
+    "WHO IT'S DESIGNED FOR",
+    "THE PROBLEMS IT ADDRESSES",
+    "WHAT IT HELPS YOU DO",
+  ]);
+  await expect(page.locator(".product-summary-tag")).toHaveText([
+    "Procrastination",
+    "Loss of Focus",
+    "Falling Off Track",
+  ]);
+
+  const eyebrowStyle = await page
+    .locator(".product-detail-copy>.eyebrow")
+    .evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { weight: s.fontWeight, size: s.fontSize, color: s.color };
+    });
+  assert.equal(eyebrowStyle.weight, "700");
+  assert.equal(eyebrowStyle.size, "13px");
+  assert.equal(eyebrowStyle.color, "rgb(181, 126, 49)");
+
+  const headings = await page
+    .locator(".product-information-scroll h3,.product-information-scroll h4")
+    .evaluateAll((els) =>
+      els.map((el) => {
+        const s = getComputedStyle(el);
+        return {
+          tag: el.tagName,
+          weight: s.fontWeight,
+          size: s.fontSize,
+          color: s.color,
+        };
+      }),
+    );
+  assert.equal(headings.length, 9);
+  for (const h of headings) {
+    assert.equal(h.weight, "700");
+    assert.equal(h.size, "13px");
+    assert.equal(h.color, "rgb(181, 126, 49)");
+  }
+
+  // Click Add to cart -> transitions to Step 1 on /cart with animated sunset sky banner
+  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
+  await page.waitForURL("**/cart");
+  await expect(
+    page.locator(".brand-page-banner--sky .brand-banner-sky-image"),
+  ).toHaveCount(1);
+  await expect(page.locator(".cart-secure-pill")).toContainText(
+    "SECURE CHECKOUT",
+  );
+  await expect(
+    page.getByRole("link", { name: /Back to Product/i }),
+  ).toBeVisible();
+  await expect(page.getByTestId("cart-step-1")).toBeVisible();
+  await expect(page.locator(".cart-item")).toHaveCount(1);
+  await expect(page.locator(".cart-count")).toHaveText("1");
+  await expect(page.locator(".cart-digital-badge")).toHaveText(
+    "DIGITAL PRODUCT",
+  );
+  await expect(page.locator(".cart-benefit-strip")).toContainText(
+    "Instant Download",
+  );
+  await expect(page.locator(".cart-benefit-strip")).toContainText(
+    "Lifetime Access",
+  );
+  await expect(page.locator(".cart-benefit-strip")).toContainText(
+    "Secure Payment",
+  );
+
+  // Verify default Step 1 slider math ($55 original, $35 chosen, Save $20 (36% OFF), $5 bonus -> $25 savings, $30.00 total)
+  await expect(page.getByTestId("chosen-price-value")).toHaveText("$35");
+  await expect(page.getByTestId("slider-savings-box")).toContainText(
+    "Save $20",
+  );
+  await expect(page.getByTestId("slider-savings-box")).toContainText(
+    "(36% OFF)",
+  );
+  await expect(page.getByTestId("total-savings-pill")).toContainText(
+    "Total Savings: $25",
+  );
+  await expect(page.getByTestId("step1-total-usd")).toHaveText("$30.00");
+
+  // Verify Web Audio API pitch-scaled tick triggers strictly on discrete changes and scales upward as price decreases
+  await page
+    .getByRole("button", { name: "Decrease chosen price", exact: true })
+    .click();
+  await expect(page.getByTestId("chosen-price-value")).toHaveText("$34");
+  const tick34 = await page.evaluate(() => window.__nfynytyLastTick);
+  assert.equal(tick34.price, 34);
+  assert.equal(tick34.count, 1);
+  assert(tick34.frequency > 600 && tick34.frequency <= 800);
+
+  const slider = page.getByRole("slider", { name: "You Choose the Price" });
+  await slider.fill("25");
+  await expect(page.getByTestId("chosen-price-value")).toHaveText("$25");
+  await expect(page.getByTestId("slider-savings-box")).toContainText(
+    "Save $30",
+  );
+  await expect(page.getByTestId("slider-savings-box")).toContainText(
+    "(55% OFF)",
+  );
+  await expect(page.getByTestId("total-savings-pill")).toContainText(
+    "Total Savings: $35",
+  );
+  await expect(page.getByTestId("step1-total-usd")).toHaveText("$20.00");
+  const tick25 = await page.evaluate(() => window.__nfynytyLastTick);
+  assert.equal(tick25.price, 25);
+  assert.equal(tick25.frequency, 700);
+  assert(
+    tick25.frequency > tick34.frequency,
+    "Pitch must scale upward as price decreases",
+  );
+
+  // Refresh persistence + duplicate add protection
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.locator(".cart-item")).toHaveCount(1);
+  await expect(page.getByTestId("chosen-price-value")).toHaveText("$25");
+  await page.goto(base + "/products/the-hard-thing-first", {
+    waitUntil: "networkidle",
+  });
+  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
+  await page.waitForURL("**/cart");
+  await expect(page.locator(".cart-item")).toHaveCount(1);
+  await page.screenshot({
+    path: path.join(out, "cart-step1-desktop.png"),
+    fullPage: true,
+  });
+  console.log(
+    "✓ 3-column summary card, animated sky /cart banner, Step 1 slider math, and Web Audio API pitch-scaling verified",
+  );
+
+  // Server-authoritative quote & checkout validation
+  const guest = new Client();
+  await guest.req("POST", "/api/cart/quote", { productIds: [1, 1] }, [400]);
+  const quote = await guest.req("POST", "/api/cart/quote", {
+    productIds: [1, 999999],
+  });
+  assert.equal(quote.products.length, 1);
+  assert.deepEqual(quote.unavailableIds, [999999]);
+  assert.equal(quote.totals.USD, 1200);
+  await guest.req(
+    "POST",
+    "/api/cart/checkout",
+    {
+      productIds: [1],
+      currency: "USD",
+      method: "payoneer",
+      chosenPriceUsd: 25,
+      idempotencyKey: crypto.randomUUID(),
+    },
+    [401],
+  );
+
+  // Proceed to Step 2: Choose Your Payment Method
+  await page.getByRole("button", { name: /PROCEED TO CHECKOUT/i }).click();
+  await expect(page.getByTestId("cart-step-2")).toBeVisible();
+  await expect(page.locator(".cart-step2-kicker")).toHaveText("STEP 2 OF 2");
+  await expect(
+    page.getByRole("heading", { name: "Choose Your Payment Method" }),
+  ).toBeVisible();
+  await expect(page.getByTestId("step2-total-usd")).toHaveText("$20.00");
+  await expect(page.locator(".cart-provider-card")).toHaveCount(5);
+  await expect(page.locator(".cart-need-help")).toContainText("Contact us");
+  await page.screenshot({
+    path: path.join(out, "cart-step2-desktop.png"),
+    fullPage: true,
+  });
+
+  // Back to Cart returns smoothly to Step 1, then Proceed returns to Step 2
+  await page.locator(".cart-back-to-cart").click();
+  await expect(page.getByTestId("cart-step-1")).toBeVisible();
+  await page.getByRole("button", { name: /PROCEED TO CHECKOUT/i }).click();
+  await expect(page.getByTestId("cart-step-2")).toBeVisible();
+
+  // Signed-out Pay Now opens AuthModal right over Step 2 and preserves chosen price & step
+  await page.getByRole("button", { name: /Pay Now/i }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page
+    .getByRole("button", { name: "Create an account", exact: true })
+    .click();
+  await page.getByLabel("Your name", { exact: true }).fill("Cart Member");
+  await page
+    .getByLabel("Email address", { exact: true })
+    .fill(`${prefix}@example.test`);
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill("SafeMemberPass!2026");
+  await page.getByRole("button", { name: "Create my free account" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByTestId("cart-step-2")).toBeVisible();
+  await expect(page.getByTestId("step2-total-usd")).toHaveText("$20.00");
+
+  // Select Payoneer (default International) or Crypto and complete checkout -> real PDF download
+  await page.getByRole("tab", { name: /Crypto/i }).click();
+  await expect(page.locator(".cart-provider-card.is-selected")).toContainText(
+    "Bitcoin, Ethereum, USDT & More",
+  );
+  await page.getByRole("tab", { name: /International/i }).click();
+  await expect(page.locator(".cart-provider-card.is-selected")).toContainText(
+    "Payoneer",
+  );
+
+  await page.getByRole("button", { name: /Pay Now/i }).click();
+  await page.waitForURL("**/orders/NV-*");
+  await expect(page.locator(".order-receipt")).toContainText("$20");
+  await expect(page.locator(".order-receipt")).toContainText(
+    "Method: Payoneer",
+  );
+
+  const downloadPromise = page.waitForEvent("download");
+  await page
+    .getByRole("link", { name: "Download planner", exact: true })
+    .click();
+  const download = await downloadPromise;
+  const pdfPath = path.join(out, "cart-planner.pdf");
+  await download.saveAs(pdfPath);
+  assert.equal(
+    fs.readFileSync(pdfPath).subarray(0, 4).toString(),
+    "%PDF",
+    "Cart checkout download must be a valid PDF",
+  );
+  await page.goto(base + "/cart", { waitUntil: "networkidle" });
+  await expect(
+    page.getByRole("heading", { name: "Your cart is quiet right now." }),
+  ).toBeVisible();
+  console.log(
+    "✓ Two-step checkout, category tabs, Payoneer order ($20 net), real PDF delivery, and post-purchase cart clear verified",
+  );
+
+  // Direct API idempotency, slider bounds validation, and method coverage (payoneer, easypaisa, jazzcash, bank, crypto)
+  const member = new Client();
+  await member.req("POST", "/api/auth/register", {
+    name: "API Cart Buyer",
+    email: `${prefix}-api@example.test`,
+    password: "SafeMemberPass!2026",
+  });
+  await member.req(
+    "POST",
+    "/api/cart/checkout",
+    {
+      productIds: [1],
+      currency: "USD",
+      method: "easypaisa",
+      chosenPriceUsd: 35,
+      idempotencyKey: crypto.randomUUID(),
+    },
+    [400],
+  );
+  await member.req(
+    "POST",
+    "/api/cart/checkout",
+    {
+      productIds: [1],
+      currency: "USD",
+      method: "payoneer",
+      chosenPriceUsd: 5,
+      idempotencyKey: crypto.randomUUID(),
+    },
+    [400],
+  );
+
+  const idem = crypto.randomUUID();
+  const first = await member.req("POST", "/api/cart/checkout", {
+    productIds: [1, 2],
+    currency: "PKR",
+    method: "easypaisa",
+    chosenPriceUsd: 35,
+    idempotencyKey: idem,
+  });
+  assert.equal(first.orders.length, 2);
+  assert.equal(first.total, 30 * 280 * 100 + 679000);
+  const replay = await member.req("POST", "/api/cart/checkout", {
+    productIds: [1, 2],
+    currency: "PKR",
+    method: "easypaisa",
+    chosenPriceUsd: 35,
+    idempotencyKey: idem,
+  });
+  assert.deepEqual(
+    replay.orders.map((o) => o.id),
+    first.orders.map((o) => o.id),
+  );
+  await member.req(
+    "POST",
+    "/api/cart/checkout",
+    {
+      productIds: [1],
+      currency: "PKR",
+      method: "easypaisa",
+      chosenPriceUsd: 35,
+      idempotencyKey: idem,
+    },
+    [409],
+  );
+
+  const cryptoOrder = await member.req("POST", "/api/cart/checkout", {
+    productIds: [1],
+    currency: "USD",
+    method: "crypto",
+    chosenPriceUsd: 35,
+    idempotencyKey: crypto.randomUUID(),
+  });
+  assert.equal(cryptoOrder.total, 3000);
+
+  // Unavailable cart item recovery
+  await page.evaluate(() => {
+    localStorage.setItem("nfynyty_cart_v1", JSON.stringify([1, 424242]));
+    localStorage.setItem("nfynyty_cart_price_v1", "35");
+  });
+  await page.goto(base + "/cart", { waitUntil: "networkidle" });
+  await expect(page.getByTestId("cart-unavailable")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /PROCEED TO CHECKOUT/i }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: "Update cart", exact: true }).click();
+  await expect(page.getByTestId("cart-unavailable")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: /PROCEED TO CHECKOUT/i }),
+  ).toBeEnabled();
+  await page
+    .getByRole("button", { name: /Remove The Hard Thing First from cart/ })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Your cart is quiet right now." }),
+  ).toBeVisible();
+  console.log(
+    "✓ Server-side slider bounds, idempotent replay, Easypaisa/Crypto support, and unavailable-item recovery verified",
+  );
+
+  // Responsive checks across 1440, 768, 390, and 320px for Products, Step 1, and Step 2
+  await page.goto(base + "/products/the-hard-thing-first", {
+    waitUntil: "networkidle",
+  });
+  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
+  await page.waitForURL("**/cart");
+  for (const [w, h] of [
+    [1440, 1000],
+    [768, 1024],
+    [390, 844],
+    [320, 740],
+  ]) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const route of [
+      "/products/the-hard-thing-first",
+      "/cart",
+      "/cart?step=2",
+    ]) {
+      await page.goto(base + route, { waitUntil: "networkidle" });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1,
+      );
+      assert.equal(
+        overflow,
+        false,
+        `Horizontal overflow on ${route} at ${w}px`,
+      );
+    }
+    if (w === 390) {
+      await page.goto(base + "/cart", { waitUntil: "networkidle" });
+      await page.screenshot({
+        path: path.join(out, "cart-step1-mobile.png"),
+        fullPage: true,
+      });
+      await page.goto(base + "/cart?step=2", { waitUntil: "networkidle" });
+      await page.screenshot({
+        path: path.join(out, "cart-step2-mobile.png"),
+        fullPage: true,
+      });
+    }
+  }
+  assert.deepEqual(errors, []);
+  console.log(
+    "\nPASS — v12 3-column summary card, animated sky /cart, and 2-step checkout passed across desktop and mobile.",
+  );
+} finally {
+  await browser.close();
+}

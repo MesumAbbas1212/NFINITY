@@ -1,0 +1,355 @@
+/* THE QUIET REVEAL · Pause. Breathe. Begin.
+   All animation lives inside the opt-in no-preference media query. */
+:root {
+  --quiet-text: var(--ink, #102a3c);
+  --quiet-background: var(--paper, #f5f4f0);
+  --quiet-accent: var(--green, #031c30);
+  --quiet-sage: #b49865;
+  --quiet-ease-text: cubic-bezier(0.25, 1, 0.5, 1);
+  --quiet-ease-image: cubic-bezier(0.33, 1, 0.68, 1);
+  --transition-slow: 1.4s var(--quiet-ease-text);
+  --transition-medium: 1.1s var(--quiet-ease-image);
+  --transition-interactive: 0.4s ease-in-out;
+  --quiet-page-duration: 0.6s;
+  --quiet-image-blur: 2px;
+}
+.quiet-route-stage {
+  position: relative;
+  isolation: isolate;
+}
+.quiet-page {
+  min-width: 0;
+  display: flow-root;
+}
+/* The pending route retains a useful viewport while its data is requested. */
+.quiet-page > .loading {
+  min-height: calc(100svh - var(--site-header-height, 104px));
+}
+.quiet-route-snapshot {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  contain: paint;
+}
+.quiet-route-snapshot:empty {
+  display: none;
+}
+.quiet-page-snapshot-content {
+  pointer-events: none;
+}
+.quiet-page-snapshot-content *,
+.quiet-page-snapshot-content *::before,
+.quiet-page-snapshot-content *::after {
+  animation: none !important;
+  transition: none !important;
+  pointer-events: none !important;
+}
+[data-quiet] {
+  opacity: 1;
+}
+/* Accessible fallback: no JavaScript, no observer, or no motion => visible content. */
+.button,
+.pillar-card,
+.article-card,
+.featured-article {
+  position: relative;
+  isolation: isolate;
+}
+.button {
+  overflow: hidden;
+}
+.button::before,
+.pillar-card::before,
+.article-card::before,
+.featured-article::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #b4986512;
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.button-primary::before {
+  background: #fff0c3;
+}
+.button-secondary::before {
+  background: #dfc48b;
+}
+.button-danger::before {
+  background: #5a2019;
+}
+.pillar-card::before {
+  background: #b49865;
+}
+.article-card::before {
+  inset: -10px -10px -8px;
+  border-radius: 7px;
+  background: #ebe3d4;
+}
+.featured-article::before {
+  background: #ebe3d4;
+}
+.button-primary:hover:not(:disabled) {
+  background: var(--green);
+  transform: none;
+}
+.button-danger:hover:not(:disabled) {
+  background: #963f35;
+}
+.button-secondary:hover:not(:disabled) {
+  background: transparent;
+  border-color: #b49865;
+  transform: none;
+}
+.pillar-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+.article-image-arrow {
+  transform: none;
+}
+.text-link:hover svg {
+  transform: none;
+}
+.reading-progress {
+  width: 100%;
+  transform-origin: left center;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  [data-quiet="text"] {
+    transition:
+      opacity var(--transition-slow),
+      transform var(--transition-slow);
+    transition-delay: var(--quiet-delay, 0ms);
+  }
+  [data-quiet="text"][data-quiet-state="ready"] {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  [data-quiet="text"][data-quiet-state="visible"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  [data-quiet="image"] {
+    transition:
+      opacity var(--transition-medium),
+      transform var(--transition-medium),
+      filter var(--transition-medium);
+    transition-delay: var(--quiet-delay, 0ms);
+  }
+  [data-quiet="image"][data-quiet-state="ready"] {
+    opacity: 0;
+    transform: scale(1.03);
+    filter: blur(var(--quiet-image-blur));
+  }
+  [data-quiet="image"][data-quiet-state="visible"] {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+  [data-quiet="text"][data-quiet-running] {
+    will-change: opacity, transform;
+  }
+  [data-quiet="image"][data-quiet-running] {
+    will-change: opacity, transform, filter;
+  }
+  [data-quiet-instant] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
+
+  .quiet-page-entering {
+    animation: quiet-page-in var(--quiet-page-duration) var(--quiet-ease-text)
+      both;
+  }
+  .quiet-page-snapshot-content {
+    animation: quiet-page-out var(--quiet-page-duration) var(--quiet-ease-text)
+      both;
+  }
+
+  .button::before {
+    transition: opacity 0.5s ease-in-out;
+  }
+  .button-primary:is(:hover, :focus-visible):not(:disabled)::before {
+    opacity: 0.38;
+  }
+  .button-secondary:is(:hover, :focus-visible):not(:disabled)::before {
+    opacity: 0.45;
+  }
+  .button-danger:is(:hover, :focus-visible):not(:disabled)::before {
+    opacity: 0.3;
+  }
+  .pillar-card::before,
+  .article-card::before,
+  .featured-article::before {
+    transition: opacity var(--transition-interactive);
+  }
+  .pillar-card:is(:hover, :focus-visible)::before {
+    opacity: 0.12;
+  }
+  .article-card:is(:hover, :focus-within)::before,
+  .featured-article:is(:hover, :focus-visible)::before {
+    opacity: 0.38;
+  }
+  .pillar-bottom > svg,
+  .text-link > svg,
+  .article-image-arrow {
+    transition:
+      transform var(--transition-interactive),
+      opacity var(--transition-interactive);
+  }
+  .pillar-card:is(:hover, :focus-visible) .pillar-bottom > svg,
+  .article-card:is(:hover, :focus-within) .article-card-footer .text-link > svg,
+  .featured-article:is(:hover, :focus-visible) .text-link > svg,
+  .text-link:is(:hover, :focus-visible) > svg {
+    transform: translateX(5px);
+  }
+  .article-card:is(:hover, :focus-within) .article-image-arrow {
+    opacity: 1;
+    transform: translateX(5px);
+  }
+
+  /* Functional feedback is quiet but never delayed by scroll reveals. */
+  .modal-backdrop {
+    animation: quiet-overlay-in 0.4s var(--quiet-ease-text) both;
+  }
+  .modal {
+    animation: quiet-dialog-in 0.5s var(--quiet-ease-text) both;
+  }
+  .toast {
+    animation: quiet-note-in 0.5s var(--quiet-ease-text) both;
+  }
+  .loading > svg {
+    animation: quiet-breathe 2.2s ease-in-out infinite;
+  }
+  .spin {
+    animation: quiet-spin 1.8s linear infinite;
+  }
+
+  @keyframes quiet-page-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes quiet-page-out {
+    from {
+      opacity: var(--quiet-outgoing-opacity, 1);
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes quiet-overlay-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes quiet-dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes quiet-note-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes quiet-breathe {
+    0%,
+    100% {
+      opacity: 0.5;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  @keyframes quiet-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+@media screen and (max-width: 780px) and (prefers-reduced-motion: no-preference) {
+  :root {
+    --quiet-image-blur: 1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    animation-delay: 0s !important;
+    transition: none !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  [data-quiet],
+  .quiet-page {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .quiet-route-snapshot {
+    display: none !important;
+  }
+  /* Static book angles and the instantaneous reading indicator are not animations. */
+  .text-link > svg,
+  .pillar-bottom > svg,
+  .article-image-arrow {
+    transform: none !important;
+  }
+}
+@media print {
+  [data-quiet],
+  .quiet-page {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  .quiet-route-snapshot {
+    display: none !important;
+  }
+  .quiet-route-stage,
+  .quiet-page {
+    display: block;
+  }
+}
+
+#main-content:focus {
+  outline: none;
+}

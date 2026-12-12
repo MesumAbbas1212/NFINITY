@@ -1,0 +1,171 @@
+{
+  "method": "High-resolution supplied brand masters with Lanczos responsive scaling and gentle sharpening.",
+  "limitation": "4K-sized WebP files are scaled from the highest-resolution supplied masters.",
+  "assets": {
+    "vault-logo": {
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "variants": [
+        {
+          "file": "vault-logo-360.webp",
+          "width": 360,
+          "height": 220
+        },
+        {
+          "file": "vault-logo-720.webp",
+          "width": 720,
+          "height": 440
+        },
+        {
+          "file": "vault-logo-1440.webp",
+          "width": 1440,
+          "height": 880
+        }
+      ],
+      "source": "Higher-resolution owner-supplied logo; original colors retained."
+    },
+    "mountain-hero": {
+      "sourceSize": [
+        1524,
+        704
+      ],
+      "variants": [
+        {
+          "file": "mountain-hero-1280.webp",
+          "width": 1280,
+          "height": 591,
+          "bytes": 88322
+        },
+        {
+          "file": "mountain-hero-2560.webp",
+          "width": 2560,
+          "height": 1183,
+          "bytes": 245772
+        },
+        {
+          "file": "mountain-hero-3840.webp",
+          "width": 3840,
+          "height": 1774,
+          "bytes": 430844
+        }
+      ],
+      "sourceSha256": "137e8bed90ac3d79de714c8ceb3b78b0dfd0f47548348049c0fecf9543f1c208"
+    },
+    "sunset-sky": {
+      "sourceSize": [
+        1524,
+        428
+      ],
+      "variants": [
+        {
+          "file": "sunset-sky-1280.webp",
+          "width": 1280,
+          "height": 359,
+          "bytes": 27738
+        },
+        {
+          "file": "sunset-sky-2560.webp",
+          "width": 2560,
+          "height": 719,
+          "bytes": 89458
+        },
+        {
+          "file": "sunset-sky-3840.webp",
+          "width": 3840,
+          "height": 1078,
+          "bytes": 178140
+        }
+      ],
+      "sourceSha256": "a61a7f1db8b000e37f23c8218470c584af731c6e27f85e50293dd2095d3090b4"
+    },
+    "featured-planner-scene": {
+      "sourceSize": [
+        1722,
+        624
+      ],
+      "variants": [
+        {
+          "file": "featured-planner-scene-1280.webp",
+          "width": 1280,
+          "height": 464,
+          "bytes": 84690
+        },
+        {
+          "file": "featured-planner-scene-2560.webp",
+          "width": 2560,
+          "height": 928,
+          "bytes": 227206
+        },
+        {
+          "file": "featured-planner-scene-3840.webp",
+          "width": 3840,
+          "height": 1391,
+          "bytes": 400424
+        }
+      ],
+      "sourceSha256": "1d1f8249152e10b7a6710d0b3be7a9280a667f7308687e1c9c51071287d3dbae"
+    },
+    "reflection-mountains": {
+      "sourceSize": [
+        414,
+        177
+      ],
+      "variants": [
+        {
+          "file": "reflection-mountains-1280.webp",
+          "width": 1280,
+          "height": 547,
+          "bytes": 37894
+        },
+        {
+          "file": "reflection-mountains-2560.webp",
+          "width": 2560,
+          "height": 1094,
+          "bytes": 79904
+        },
+        {
+          "file": "reflection-mountains-3840.webp",
+          "width": 3840,
+          "height": 1642,
+          "bytes": 129812
+        }
+      ],
+      "sourceSha256": "c2b427b9aa1a534beeeac22cb77bc120d1e5fdb72208a32fcaa8bc2d67b6e9a6"
+    },
+    "hard-thing-first-book": {
+      "sourceSize": [
+        460,
+        598
+      ],
+      "variants": [
+        {
+          "file": "hard-thing-first-book-640.webp",
+          "width": 640,
+          "height": 832,
+          "bytes": 98054
+        },
+        {
+          "file": "hard-thing-first-book-1280.webp",
+          "width": 1280,
+          "height": 1664,
+          "bytes": 229078
+        },
+        {
+          "file": "hard-thing-first-book-2560.webp",
+          "width": 2560,
+          "height": 3328,
+          "bytes": 510414
+        },
+        {
+          "file": "hard-thing-first-book-2954.webp",
+          "width": 2954,
+          "height": 3840,
+          "bytes": 613490
+        }
+      ],
+      "sourceSha256": "f02a683338ebc47439b09c5d1b30bc0ae1eb914b5ee301f61e8b91357b35f391"
+    }
+  }
+}

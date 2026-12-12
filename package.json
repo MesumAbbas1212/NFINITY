@@ -1,0 +1,49 @@
+{
+  "name": "nfynyty-vault",
+  "version": "2.7.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env server/index.js",
+    "start": "NODE_ENV=production node --env-file-if-exists=.env server/index.js",
+    "build": "vite build",
+    "test": "node scripts/integration-test.js",
+    "backup": "node --env-file-if-exists=.env scripts/backup.js",
+    "test:browser": "node scripts/browser-test.js",
+    "test:migration": "node scripts/migration-test.js && node scripts/brand-migration-test.js",
+    "test:motion": "node scripts/motion-test.js",
+    "test:reference": "node scripts/reference-test.js",
+    "test:faq": "node scripts/faq-test.js",
+    "test:about": "node scripts/about-scroll-test.js",
+    "test:gallery": "node scripts/gallery-test.js",
+    "test:product-info": "node scripts/product-information-test.js",
+    "test:cart": "node scripts/cart-test.js",
+    "test:assets": "node scripts/assets-test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^12.11.1",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.7.0",
+    "helmet": "^8.3.0",
+    "lucide-react": "^1.41.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-router-dom": "^7.18.3",
+    "zod": "^4.5.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.1.1",
+    "prettier": "^3.9.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.2.2",
+    "postcss": "^8.5.28"
+  },
+  "engines": {
+    "node": ">=20.20.0"
+  }
+}
