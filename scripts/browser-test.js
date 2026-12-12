@@ -116,7 +116,7 @@ try {
     page.getByRole("heading", { name: /A little structure/ }),
   ).toBeVisible();
   await expect(page.locator(".order-receipt")).toContainText("Method: Crypto");
-  await expect(page.locator(".receipt-item strong")).toHaveText("$32");
+  await expect(page.locator(".receipt-item strong")).toHaveText("$38");
   const downloadEvent = page.waitForEvent("download");
   await page
     .getByRole("link", { name: "Download planner", exact: true })

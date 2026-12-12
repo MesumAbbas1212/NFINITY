@@ -70,7 +70,7 @@ function stepTones(value) {
   };
 }
 
-// Fade the banner and summary row together; the discount always applies.
+// Fade the banner and summary row together; the discount lands only at full reveal.
 function offerReveal(value) {
   return Math.max(
     0,
@@ -294,13 +294,16 @@ export function Cart() {
   const reveal = offerReveal(chosenPrice);
   const sliderSavings = SLIDER_ORIGINAL_PRICE - chosenPrice;
   const percentOff = Math.round((sliderSavings / SLIDER_ORIGINAL_PRICE) * 100);
-  const totalSavings = sliderSavings + SLIDER_SPECIAL_DISCOUNT;
+  const discountActive = reveal >= 1;
+  const totalSavings =
+    sliderSavings + (discountActive ? SLIDER_SPECIAL_DISCOUNT : 0);
   const extraUsd = extraProducts.reduce(
     (sum, item) => sum + item.price_usd / 100,
     0,
   );
   const subtotalUsd = chosenPrice + extraUsd;
-  const finalUsd = sliderNetUsd(chosenPrice) + extraUsd;
+  const finalUsd =
+    (discountActive ? sliderNetUsd(chosenPrice) : chosenPrice) + extraUsd;
 
   const submitPayment = async () => {
     if (!products.length || unavailableIds.length > 0) return;

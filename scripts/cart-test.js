@@ -121,7 +121,7 @@ try {
     "Secure Payment",
   );
 
-  // The $21–$55 range opens at $38, with a $6 discount even when the offer is hidden.
+  // The $21–$55 range opens at $38; the $6 discount applies only at the $21 minimum.
   const priceValue = page.getByTestId("chosen-price-value");
   const slider = page.getByRole("slider", { name: "You Choose the Price" });
   const steps = page.locator(".cart-slider-step");
@@ -192,9 +192,9 @@ try {
     "(31% OFF)",
   );
   await expect(page.getByTestId("total-savings-pill")).toContainText(
-    "Total Savings: $23",
+    "Total Savings: $17",
   );
-  await expect(page.getByTestId("step1-total-usd")).toHaveText("$32.00");
+  await expect(page.getByTestId("step1-total-usd")).toHaveText("$38.00");
   await page.reload({ waitUntil: "networkidle" });
   await expectPrice(38, neutral);
 
@@ -212,7 +212,7 @@ try {
   for (let i = 0; i < 3; i++) await decrease.click();
   const tint34 = "rgb(195, 232, 212)";
   await expectPrice(34, tint34, 4 / 17, tint34, neutral);
-  await expect(page.getByTestId("step1-total-usd")).toHaveText("$28.00");
+  await expect(page.getByTestId("step1-total-usd")).toHaveText("$34.00");
   const tick34 = await page.evaluate(() => window.__nfynytyLastTick);
   assert.equal(tick34.price, 34);
   assert.equal(tick34.count, 4);
@@ -234,9 +234,9 @@ try {
     "(55% OFF)",
   );
   await expect(page.getByTestId("total-savings-pill")).toContainText(
-    "Total Savings: $36",
+    "Total Savings: $30",
   );
-  await expect(page.getByTestId("step1-total-usd")).toHaveText("$19.00");
+  await expect(page.getByTestId("step1-total-usd")).toHaveText("$25.00");
   const tick25 = await page.evaluate(() => window.__nfynytyLastTick);
   assert.equal(tick25.price, 25);
   assert.equal(tick25.count, 9);
@@ -246,7 +246,7 @@ try {
     "Pitch must scale upward as price decreases",
   );
 
-  // The offer fades without changing the $6 discount.
+  // The offer fades in; the $6 discount lands only at the fully revealed minimum.
   for (const [value, color, opacity] of [
     [21, "rgb(0, 158, 73)", 1],
     [22, "rgb(15, 164, 84)", 16 / 17],
@@ -271,9 +271,16 @@ try {
     assert.equal(await steps.first().isDisabled(), value === 21);
     assert.equal(await steps.last().isDisabled(), value === 55);
     await expect(page.getByTestId("step1-total-usd")).toHaveText(
-      `$${value - 6}.00`,
+      `$${value === 21 ? value - 6 : value}.00`,
     );
   }
+
+  // The $6 discount applies only once the offer is fully revealed at $21.
+  await slider.fill("21");
+  await expect(page.getByTestId("total-savings-pill")).toContainText(
+    "Total Savings: $40",
+  );
+  await expect(page.getByTestId("step1-total-usd")).toHaveText("$15.00");
 
   // Reloading keeps the item but resets the price to the midpoint.
   await slider.fill("25");
@@ -334,7 +341,7 @@ try {
   await expect(
     page.getByRole("heading", { name: "Choose Your Payment Method" }),
   ).toBeVisible();
-  await expect(page.getByTestId("step2-total-usd")).toHaveText("$19.00");
+  await expect(page.getByTestId("step2-total-usd")).toHaveText("$25.00");
   const tabs = page.getByRole("tab");
   const cards = page.locator(".cart-provider-card");
   const selectedMethod = cards.locator("input:checked");
@@ -380,7 +387,7 @@ try {
   await page.getByRole("button", { name: "Create my free account" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByTestId("cart-step-2")).toBeVisible();
-  await expect(page.getByTestId("step2-total-usd")).toHaveText("$19.00");
+  await expect(page.getByTestId("step2-total-usd")).toHaveText("$25.00");
 
   // Each tab should select its matching provider without changing the USD total.
   for (const [index, name, method] of [
@@ -393,7 +400,7 @@ try {
     await tab.click();
     await expect(tab).toHaveAttribute("aria-selected", "true");
     await expect(selectedMethod).toHaveValue(method);
-    await expect(page.getByTestId("step2-total-usd")).toHaveText("$19.00");
+    await expect(page.getByTestId("step2-total-usd")).toHaveText("$25.00");
     await expect(page.locator(".cart-step2-summary-card")).not.toContainText(
       "PKR",
     );
@@ -401,7 +408,7 @@ try {
 
   await page.getByRole("button", { name: /Pay Now/i }).click();
   await page.waitForURL("**/orders/NV-*");
-  await expect(page.locator(".order-receipt")).toContainText("$19");
+  await expect(page.locator(".order-receipt")).toContainText("$25");
   await expect(page.locator(".order-receipt")).toContainText(
     "Method: Payoneer",
   );
@@ -423,7 +430,7 @@ try {
     page.getByRole("heading", { name: "Your cart is quiet right now." }),
   ).toBeVisible();
   console.log(
-    "✓ Two-step checkout, category tabs, Payoneer order ($19 net), real PDF delivery, and post-purchase cart clear verified",
+    "✓ Two-step checkout, category tabs, Payoneer order ($25 net), real PDF delivery, and post-purchase cart clear verified",
   );
 
   // Direct API idempotency, slider bounds validation, and method coverage (payoneer, bank, crypto)
@@ -474,7 +481,7 @@ try {
     idempotencyKey: idem,
   });
   assert.equal(first.orders.length, 2);
-  assert.equal(first.total, 29 * 280 * 100 + 679000);
+  assert.equal(first.total, 35 * 280 * 100 + 679000);
   const replay = await member.req("POST", "/api/cart/checkout", {
     productIds: [1, 2],
     currency: "PKR",
@@ -507,7 +514,10 @@ try {
       chosenPriceUsd,
       idempotencyKey: crypto.randomUUID(),
     });
-    assert.equal(cryptoOrder.total, (chosenPriceUsd - 6) * 100);
+    // Only the $21 minimum applies the $6 discount on the server too.
+    const expectedCents =
+      (chosenPriceUsd === 21 ? chosenPriceUsd - 6 : chosenPriceUsd) * 100;
+    assert.equal(cryptoOrder.total, expectedCents);
   }
 
   // Unavailable cart item recovery
