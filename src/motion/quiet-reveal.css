@@ -2,7 +2,7 @@
    All animation lives inside the opt-in no-preference media query. */
 :root {
   --quiet-text: var(--ink, #102a3c);
-  --quiet-background: var(--paper, #f5f4f0);
+  --quiet-background: var(--paper, #ffffff);
   --quiet-accent: var(--green, #031c30);
   --quiet-sage: #b49865;
   --quiet-ease-text: cubic-bezier(0.25, 1, 0.5, 1);

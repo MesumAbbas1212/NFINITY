@@ -25,11 +25,11 @@ The palette is recorded in `src/theme/palette.json` with sampling information. P
 
 - Navy: `#031c30`; deeper photographic/navy surface: `#011627`.
 - Header gradient endpoints: `#02162e` and `#153147`.
-- Ivory: `#f5f4f0`.
-- Gold lettering: `#e5b052`; brighter gold CTA: `#f3bc5f`.
+- White paper (`--ivory`): `#ffffff`.
+- Gold lettering: `#cf8b19`; brighter gold CTA: `#f3bc5f`.
 - Muted gold/dividers: `#b49865`.
 
-The prior green values in the base CSS have been replaced, and the new design system is applied to public pages, every member view, checkout/product previews, all dialogs, legal/newsletter pages, and the administrator workspace. Semantic error colors remain distinguishable. Some legacy variable/class names remain for compatibility but resolve to the new navy/ivory/gold system.
+The prior green values in the base CSS have been replaced, and the new design system is applied to public pages, every member view, checkout/product previews, all dialogs, legal/newsletter pages, and the administrator workspace. Semantic error colors remain distinguishable. Some legacy variable/class names remain for compatibility but resolve to the new navy/white/gold system.
 
 ## Intentional functional additions
 
@@ -42,7 +42,7 @@ The prior green values in the base CSS have been replaced, and the new design sy
 
 ## New screens
 
-About, Reflection, Contact, and FAQ use a navy title band, gold emphasis, ivory content surfaces, serif headings, thin gold dividers, and gold CTAs. Contact/Reflection submissions are private, validated, consent-recorded database entries. The administrator inbox supports review, archive, and confirmed deletion.
+About, Reflection, Contact, and FAQ use a navy title band, gold emphasis, white content surfaces, serif headings, thin gold dividers, and gold CTAs. Contact/Reflection submissions are private, validated, consent-recorded database entries. The administrator inbox supports review, archive, and confirmed deletion.
 
 ## Reference artwork resolution
 

@@ -54,6 +54,20 @@ try {
   await expect(page.locator(".brand-about-heading h2")).toContainText(
     "Meaningful solutions.",
   );
+  const beginning = page.locator(".brand-about-beginning");
+  await expect(beginning).toHaveCSS("background-color", "rgb(236, 232, 222)");
+  await expect(beginning).toHaveCSS(
+    "border-top",
+    "1px solid rgb(214, 201, 173)",
+  );
+  await expect(page.locator(".brand-values")).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
+  await expect(page.locator("body")).toHaveCSS(
+    "background-color",
+    "rgb(255, 255, 255)",
+  );
   const aboutLayout = await page.evaluate(() => {
     const styleOf = (sel) => {
       const s = getComputedStyle(document.querySelector(sel));

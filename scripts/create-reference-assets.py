@@ -45,14 +45,14 @@ box=(394,695,624,994);book=im.crop(box).convert('RGBA');mask=Image.new('L',book.
 points=[(411,716),(596,699),(610,707),(619,980),(412,990),(398,980),(396,736)]
 ImageDraw.Draw(mask).polygon([(x-box[0],y-box[1]) for x,y in points],fill=255)
 mask=mask.filter(ImageFilter.GaussianBlur(.45));book.putalpha(mask);book.save(folder/'hard-thing-first-book.png',optimize=True)
-# The palette is deliberately sampled from the reference, not a generic navy/gold preset.
+# Keep the reference sampling coordinates, with the white and gold brand overrides.
 palette={
  'navy':'#031c30','navy_deep':'#011627','header_left':'#02162e','header_right':'#153147',
- 'ivory':'#f5f4f0','gold':'#e5b052','gold_bright':'#f3bc5f','gold_muted':'#b49865',
+ 'ivory':'#ffffff','gold':'#cf8b19','gold_bright':'#f3bc5f','gold_muted':'#b49865',
  'ink':'#102a3c','body_ink':'#46545d','text_on_navy':'#efefea','line':'#d6c9ad',
  'source':'resources/design-reference.jpeg','source_size':[853,1280],
  'sampling':{'ivory':[20,480],'navy':[20,1210],'navy_deep':[20,730],'header_left':[15,20],'header_right':[835,20],
- 'gold':'Most frequent solid gold inside FIRST: rgb(229,176,82)',
+ 'gold':'Brand gold override (not sampled): rgb(207,139,25)',
  'gold_bright':'Most frequent light gold inside the featured CTA: rgb(243,188,95)'}
 }
 (root/'src/theme/palette.json').write_text(json.dumps(palette,indent=2)+'\n')

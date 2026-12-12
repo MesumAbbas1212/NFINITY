@@ -103,15 +103,15 @@ To verify the content against the PDF, install `pypdf` and run `python scripts/i
 
 ## Reference fidelity and motion
 
-`src/theme/palette.json` records the sampled palette:
+`src/theme/palette.json` records the reference palette with the current white and gold brand overrides:
 
 | Role             | Color                 |
 | ---------------- | --------------------- |
 | Navy             | `#031c30`             |
 | Deep navy        | `#011627`             |
 | Header endpoints | `#02162e` → `#153147` |
-| Ivory            | `#f5f4f0`             |
-| Gold             | `#e5b052`             |
+| White paper      | `#ffffff`             |
+| Gold             | `#cf8b19`             |
 | Bright CTA gold  | `#f3bc5f`             |
 
 The desktop homepage follows the 853×1280 reference composition. The site uses live HTML text, links, and forms—not a screenshot pretending to be a website. `src/theme/reference.css` applies the design to all other screens and includes responsive adaptations.

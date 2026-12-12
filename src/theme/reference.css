@@ -1,12 +1,12 @@
-/* NFYNYTY VAULT — sampled navy / ivory / gold reference system.
+/* NFYNYTY VAULT — navy / white / gold reference system.
    The homepage uses the supplied 853 × 1280 composition as its desktop grid. */
 :root {
   --navy: #031c30;
   --navy-deep: #011627;
   --navy-header: #02162e;
   --navy-end: #153147;
-  --ivory: #f5f4f0;
-  --gold: #e5b052;
+  --ivory: #ffffff;
+  --gold: #cf8b19;
   --gold-bright: #f3bc5f;
   --gold-muted: #b49865;
   --gold-ink: #92723d;
@@ -42,7 +42,7 @@ p {
   color: var(--muted);
 }
 ::selection {
-  background: #e5b05266;
+  background: #cf8b1966;
   color: var(--navy);
 }
 :focus-visible {
@@ -389,7 +389,7 @@ input[type="radio"] {
   color: var(--gold-bright);
 }
 .reference-button-outline::before {
-  background: #e5b052;
+  background: #cf8b19;
 }
 .reference-button-gold,
 .reference-button-gold:hover {
@@ -1158,7 +1158,7 @@ h2 em {
   border: 1px solid #b4986566;
 }
 .brand-values {
-  background: #ece8de;
+  background: transparent;
   padding: 65px 0 70px;
 }
 .brand-values .eyebrow {
@@ -1190,6 +1190,7 @@ h2 em {
   line-height: 1.85;
 }
 .brand-about-beginning {
+  background: #ece8de;
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   gap: 100px;

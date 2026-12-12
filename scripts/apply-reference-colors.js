@@ -29,7 +29,7 @@ function color(hex, property, selector) {
   if (/background/.test(property) || property.startsWith("--"))
     return (
       (lum > 0.94
-        ? "#f5f4f0"
+        ? "#ffffff"
         : lum > 0.72
           ? "#ece8de"
           : lum > 0.5

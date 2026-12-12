@@ -65,8 +65,11 @@ try {
       .backgroundColor,
   }));
   assert.equal(palette.navy, "#031c30");
-  assert.equal(palette.gold, "#e5b052");
-  assert.equal(palette.paper, "rgb(245, 244, 240)");
+  const brand = JSON.parse(fs.readFileSync("src/theme/palette.json", "utf8"));
+  assert.equal(brand.ivory, "#ffffff");
+  assert.equal(brand.gold, "#cf8b19");
+  assert.equal(palette.gold, brand.gold);
+  assert.equal(palette.paper, "rgb(255, 255, 255)");
   assert.equal(palette.footer, "rgb(3, 28, 48)");
   await expect(page.locator(".hero-copy")).toContainText(
     "the people it serves, giving them a voice",
@@ -79,7 +82,7 @@ try {
     fullPage: true,
   });
   console.log(
-    "✓ Reference composition at 853px, sampled palette, original artwork, and FAQ placement",
+    "✓ Reference composition at 853px, brand palette, original artwork, and FAQ placement",
   );
 
   await go("/reflection");
@@ -281,7 +284,7 @@ try {
         await page.evaluate(
           () => getComputedStyle(document.body).backgroundColor,
         ),
-        "rgb(245, 244, 240)",
+        "rgb(255, 255, 255)",
       );
     }
   }
