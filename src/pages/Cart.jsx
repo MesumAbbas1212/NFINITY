@@ -62,6 +62,14 @@ function priceTone(value) {
   return `rgb(${rgb.join(", ")})`;
 }
 
+// Clamp each sign to its own half of the track; the other stays at neutral.
+function stepTones(value) {
+  return {
+    minus: priceTone(Math.min(value, SLIDER_MIDPOINT)),
+    plus: priceTone(Math.max(value, SLIDER_MIDPOINT)),
+  };
+}
+
 // Reveal only the banner below the midpoint; the discount always applies.
 function offerReveal(value) {
   return Math.max(
@@ -282,6 +290,7 @@ export function Cart() {
     setNotice("Unavailable items were removed from your cart.");
   };
 
+  const tones = stepTones(chosenPrice);
   const reveal = offerReveal(chosenPrice);
   const sliderSavings = SLIDER_ORIGINAL_PRICE - chosenPrice;
   const percentOff = Math.round((sliderSavings / SLIDER_ORIGINAL_PRICE) * 100);
@@ -551,7 +560,11 @@ export function Cart() {
                 <section
                   className="cart-price-chooser"
                   aria-labelledby="choose-price-heading"
-                  style={{ "--price-tone": priceTone(chosenPrice) }}
+                  style={{
+                    "--price-tone": priceTone(chosenPrice),
+                    "--tone-minus": tones.minus,
+                    "--tone-plus": tones.plus,
+                  }}
                 >
                   <div className="cart-price-chooser-header">
                     <h3 id="choose-price-heading">You Choose the Price</h3>
@@ -573,7 +586,7 @@ export function Cart() {
                       <div className="cart-slider-controls">
                         <button
                           type="button"
-                          className="cart-slider-step"
+                          className="cart-slider-step cart-slider-step--minus"
                           onClick={() => handlePriceChange(chosenPrice - 1)}
                           disabled={chosenPrice <= SLIDER_MIN_PRICE}
                           aria-label="Decrease chosen price"
@@ -607,7 +620,7 @@ export function Cart() {
 
                         <button
                           type="button"
-                          className="cart-slider-step"
+                          className="cart-slider-step cart-slider-step--plus"
                           onClick={() => handlePriceChange(chosenPrice + 1)}
                           disabled={chosenPrice >= SLIDER_MAX_PRICE}
                           aria-label="Increase chosen price"

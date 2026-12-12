@@ -142,12 +142,18 @@ try {
       opacity === 0 ? "true" : null,
     );
   };
-  const expectPrice = async (value, color, opacity = 0) => {
+  const expectPrice = async (
+    value,
+    color,
+    opacity = 0,
+    minus = color,
+    plus = color,
+  ) => {
     await expect(slider).toHaveValue(String(value));
     await expect(priceValue).toHaveText(`$${value}`);
     await expect(priceValue).toHaveCSS("color", color);
-    await expect(steps.first()).toHaveCSS("color", color);
-    await expect(steps.last()).toHaveCSS("color", color);
+    await expect(steps.first()).toHaveCSS("color", minus);
+    await expect(steps.last()).toHaveCSS("color", plus);
     const track = await slider.evaluate(
       (el) => getComputedStyle(el).backgroundImage,
     );
@@ -186,7 +192,8 @@ try {
   await page
     .getByRole("button", { name: "Decrease chosen price", exact: true })
     .click();
-  await expectPrice(37, "rgb(240, 249, 244)", 1 / 17);
+  const tint37 = "rgb(240, 249, 244)";
+  await expectPrice(37, tint37, 1 / 17, tint37, neutral);
   const tick37 = await page.evaluate(() => window.__nfynytyLastTick);
   assert.equal(tick37.price, 37);
   assert.equal(tick37.count, 1);
@@ -196,14 +203,16 @@ try {
   await expectPrice(38, neutral);
 
   await slider.fill("34");
-  await expectPrice(34, "rgb(195, 232, 212)", 4 / 17);
+  const tint34 = "rgb(195, 232, 212)";
+  await expectPrice(34, tint34, 4 / 17, tint34, neutral);
   await expect(page.getByTestId("step1-total-usd")).toHaveText("$28.00");
   const tick34 = await page.evaluate(() => window.__nfynytyLastTick);
   assert.equal(tick34.price, 34);
   assert.equal(tick34.frequency, 647.06);
 
   await slider.fill("25");
-  await expectPrice(25, "rgb(60, 181, 116)", 13 / 17);
+  const tint25 = "rgb(60, 181, 116)";
+  await expectPrice(25, tint25, 13 / 17, tint25, neutral);
   await expect(page.getByTestId("slider-savings-box")).toContainText(
     "Save $30",
   );
@@ -232,7 +241,18 @@ try {
     [55, "rgb(235, 28, 36)", 0],
   ]) {
     await slider.fill(String(value));
-    await expectPrice(value, color, opacity);
+    await expectPrice(
+      value,
+      color,
+      opacity,
+      value < 38 ? color : neutral,
+      value > 38 ? color : neutral,
+    );
+    if (value === 21 || value === 55) {
+      const inactiveSign = value === 21 ? steps.last() : steps.first();
+      await inactiveSign.hover();
+      await expect(inactiveSign).toHaveCSS("color", neutral);
+    }
     assert.equal(await steps.first().isDisabled(), value === 21);
     assert.equal(await steps.last().isDisabled(), value === 55);
     await expect(page.getByTestId("step1-total-usd")).toHaveText(
@@ -258,7 +278,7 @@ try {
   await page.waitForURL("**/cart");
   await expect(page.locator(".cart-item")).toHaveCount(1);
   await slider.fill("25");
-  await expectPrice(25, "rgb(60, 181, 116)", 13 / 17);
+  await expectPrice(25, tint25, 13 / 17, tint25, neutral);
   await page.screenshot({
     path: path.join(out, "cart-step1-desktop.png"),
     fullPage: true,
