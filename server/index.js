@@ -1,4 +1,9 @@
 import { faqItems } from "../shared/faq-content.js";
+import {
+  SLIDER_MAX_PRICE,
+  SLIDER_MIN_PRICE,
+  sliderNetUsd,
+} from "../shared/slider-pricing.js";
 import express from "express";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
@@ -609,10 +614,15 @@ app.post("/api/cart/quote", (req, res) => {
   });
 });
 const checkoutMethodSchema = z.enum(["card", "payoneer", "bank", "crypto"]);
-const chosenPriceSchema = z.number().int().min(15).max(55).optional();
+const chosenPriceSchema = z
+  .number()
+  .int()
+  .min(SLIDER_MIN_PRICE)
+  .max(SLIDER_MAX_PRICE)
+  .optional();
 function resolveCheckoutTotal(product, currency, chosenPriceUsd) {
   if (typeof chosenPriceUsd === "number") {
-    const netUsd = Math.max(10, chosenPriceUsd - 5);
+    const netUsd = sliderNetUsd(chosenPriceUsd);
     return currency === "USD" ? netUsd * 100 : netUsd * 280 * 100;
   }
   return currency === "USD" ? product.price_usd : product.price_pkr;

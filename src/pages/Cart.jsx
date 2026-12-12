@@ -33,18 +33,20 @@ import { artwork } from "../content/reference-artwork";
 import { useCart } from "../cart/CartContext";
 import { PageBanner } from "./Connect";
 import {
+  SLIDER_DEFAULT_PRICE as SLIDER_MIDPOINT,
   SLIDER_MAX_PRICE,
   SLIDER_MIN_PRICE,
   SLIDER_ORIGINAL_PRICE,
   SLIDER_SPECIAL_DISCOUNT,
   playPriceSliderTick,
+  sliderNetUsd,
 } from "../utils/sliderAudio";
 
-const PRICE_TONE_NEUTRAL = [255, 255, 255];
-const PRICE_TONE_HIGH = [239, 68, 68];
-const PRICE_TONE_LOW = [52, 211, 153];
-const SLIDER_MIDPOINT = (SLIDER_MIN_PRICE + SLIDER_MAX_PRICE) / 2;
+const PRICE_TONE_NEUTRAL = [255, 255, 255]; // #ffffff
+const PRICE_TONE_HIGH = [235, 28, 36]; // #EB1C24
+const PRICE_TONE_LOW = [0, 158, 73]; // #009E49
 const SLIDER_HALF_RANGE = (SLIDER_MAX_PRICE - SLIDER_MIN_PRICE) / 2;
+const SPECIAL_DISCOUNT_LABEL = `−$${SLIDER_SPECIAL_DISCOUNT.toFixed(2)}`;
 
 // Neutral at the track midpoint; red toward the max, green toward the min.
 function priceTone(value) {
@@ -289,8 +291,7 @@ export function Cart() {
     0,
   );
   const subtotalUsd = chosenPrice + extraUsd;
-  const finalUsd =
-    Math.max(10, chosenPrice - SLIDER_SPECIAL_DISCOUNT) + extraUsd;
+  const finalUsd = sliderNetUsd(chosenPrice) + extraUsd;
 
   const submitPayment = async () => {
     if (!products.length || unavailableIds.length > 0) return;
@@ -647,8 +648,7 @@ export function Cart() {
                       <div>
                         <strong>You have unlocked a special offer!</strong>
                         <span>
-                          ${SLIDER_SPECIAL_DISCOUNT} additional discount
-                          applied.
+                          Additional discount applied: {SPECIAL_DISCOUNT_LABEL}
                         </span>
                       </div>
                     </div>
@@ -688,7 +688,7 @@ export function Cart() {
                         <CheckCircle2 size={15} />
                         Special Offer Discount
                       </span>
-                      <strong>- ${SLIDER_SPECIAL_DISCOUNT.toFixed(2)}</strong>
+                      <strong>{SPECIAL_DISCOUNT_LABEL}</strong>
                     </div>
                   </div>
 
@@ -872,9 +872,7 @@ export function Cart() {
                         </div>
                         <div className="is-discount">
                           <span>Discount</span>
-                          <strong>
-                            - ${SLIDER_SPECIAL_DISCOUNT.toFixed(2)}
-                          </strong>
+                          <strong>{SPECIAL_DISCOUNT_LABEL}</strong>
                         </div>
                       </div>
 
