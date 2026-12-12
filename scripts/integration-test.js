@@ -182,7 +182,7 @@ try {
       "/api/checkout",
       {
         productId: standard.id,
-        method: "jazzcash",
+        method: "bank",
         currency: "PKR",
         idempotencyKey: crypto.randomUUID(),
       },
@@ -193,7 +193,7 @@ try {
     "/api/checkout",
     {
       productId: standard.id,
-      method: "jazzcash",
+      method: "unsupported",
       currency: "USD",
       idempotencyKey: crypto.randomUUID(),
     },

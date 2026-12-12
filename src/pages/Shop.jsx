@@ -50,7 +50,6 @@ import {
 import { PlannerMockup } from "./Home";
 import { ProductMediaGallery } from "../components/ProductMediaGallery";
 import { ProductInformation } from "../components/ProductInformation";
-import { ProductSummaryCard } from "../components/ProductSummaryCard";
 import { useCart } from "../cart/CartContext";
 import { productInformation } from "../../shared/product-information";
 import {
@@ -595,7 +594,6 @@ export function Product() {
             <p className="product-tagline product-information-subtitle">
               {productInformation.subtitle}
             </p>
-            <ProductSummaryCard />
             <ProductInformation />
             <Button onClick={buy} className="full-width" arrow>
               Add to cart

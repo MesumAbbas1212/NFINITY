@@ -1,4 +1,9 @@
 import { faqItems } from "../shared/faq-content.js";
+import {
+  SLIDER_MAX_PRICE,
+  SLIDER_MIN_PRICE,
+  sliderNetUsd,
+} from "../shared/slider-pricing.js";
 import express from "express";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
@@ -608,18 +613,16 @@ app.post("/api/cart/quote", (req, res) => {
     demoMode: DEMO_MODE,
   });
 });
-const checkoutMethodSchema = z.enum([
-  "card",
-  "payoneer",
-  "jazzcash",
-  "easypaisa",
-  "bank",
-  "crypto",
-]);
-const chosenPriceSchema = z.number().int().min(15).max(55).optional();
+const checkoutMethodSchema = z.enum(["card", "payoneer", "bank", "crypto"]);
+const chosenPriceSchema = z
+  .number()
+  .int()
+  .min(SLIDER_MIN_PRICE)
+  .max(SLIDER_MAX_PRICE)
+  .optional();
 function resolveCheckoutTotal(product, currency, chosenPriceUsd) {
   if (typeof chosenPriceUsd === "number") {
-    const netUsd = Math.max(10, chosenPriceUsd - 5);
+    const netUsd = sliderNetUsd(chosenPriceUsd);
     return currency === "USD" ? netUsd * 100 : netUsd * 280 * 100;
   }
   return currency === "USD" ? product.price_usd : product.price_pkr;
@@ -640,11 +643,6 @@ app.post("/api/cart/checkout", requireAuth, formLimiter, (req, res) => {
       "Payments are not connected yet. Please check back when the store launches.",
       503,
     );
-  if (
-    ["jazzcash", "easypaisa"].includes(body.method) &&
-    body.currency !== "PKR"
-  )
-    return fail(res, "Select PKR for JazzCash or Easypaisa.");
   const result = db.transaction(() => {
     const prefix = "cart:" + body.idempotencyKey + ":";
     const existing = db
@@ -751,11 +749,6 @@ app.post("/api/checkout", requireAuth, formLimiter, (req, res) => {
     .prepare("SELECT * FROM products WHERE id=? AND active=1")
     .get(body.productId);
   if (!p) return fail(res, "This tool is not available.", 404);
-  if (
-    ["jazzcash", "easypaisa"].includes(body.method) &&
-    body.currency !== "PKR"
-  )
-    return fail(res, "Select PKR for JazzCash or Easypaisa.");
   const existing = db
     .prepare("SELECT * FROM orders WHERE idempotency_key=?")
     .get(body.idempotencyKey);

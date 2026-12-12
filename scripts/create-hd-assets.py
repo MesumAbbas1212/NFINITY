@@ -2,11 +2,31 @@
 Includes the mountain sunrise hero, pure sunset sky banner crop, featured planner scene,
 3D hardcover book cut-out, editorial reflection mountains, and owner-supplied vault logo.
 """
+import argparse
+import hashlib
+import json
+import shutil
 from pathlib import Path
-from PIL import Image, ImageOps, ImageFilter, ImageDraw
-import numpy as np
-import cv2
-import json, shutil, hashlib
+
+from PIL import Image, ImageDraw, ImageFilter
+
+
+def resize_artwork(image, width):
+    size = (width, round(width * image.height / image.width))
+    resized = image.resize(size, Image.Resampling.LANCZOS)
+    # Sharpen the artwork, not its antialiased transparency.
+    rgb = resized.convert("RGB").filter(
+        ImageFilter.UnsharpMask(radius=0.9, percent=65, threshold=3)
+    )
+    rgb.putalpha(resized.getchannel("A"))
+    return rgb
+
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument(
+    "--logo-only", action="store_true", help="Leave the scene assets untouched."
+)
+args = parser.parse_args()
 
 root = Path(__file__).resolve().parent.parent
 originals = root / "resources/original-artwork"
@@ -20,7 +40,10 @@ uploads = Path("/home/user/uploads")
 hero_upload = uploads / "Gemini_Generated_Image_7d91nc7d91nc7d91.jpg"
 feat_upload = uploads / "Gemini_Generated_Image_sg4jjzsg4jjzsg4j.jpg"
 
-if hero_upload.exists():
+if not args.logo_only and hero_upload.exists():
+    import cv2
+    import numpy as np
+
     hero_im = Image.open(hero_upload).convert("RGB")
     hero_im.save(originals / "mountain-hero.png", optimize=True)
     hero_im.save(ref_dir / "mountain-hero.png", optimize=True)
@@ -66,7 +89,7 @@ if hero_upload.exists():
     sky_clean.save(originals / "sunset-sky.png", optimize=True)
     sky_clean.save(ref_dir / "sunset-sky.png", optimize=True)
 
-if feat_upload.exists():
+if not args.logo_only and feat_upload.exists():
     feat_im = Image.open(feat_upload).convert("RGB")
     feat_im.save(originals / "featured-planner-scene.png", optimize=True)
     feat_im.save(ref_dir / "featured-planner-scene.png", optimize=True)
@@ -92,53 +115,58 @@ if feat_upload.exists():
     book.save(originals / "hard-thing-first-book.png", optimize=True)
     book.save(ref_dir / "hard-thing-first-book.png", optimize=True)
 
-for name in [
+scenes = [] if args.logo_only else [
     "mountain-hero",
     "sunset-sky",
     "featured-planner-scene",
     "reflection-mountains",
     "hard-thing-first-book",
-]:
+]
+for name in scenes:
     source = ref_dir / f"{name}.png"
     master = originals / f"{name}.png"
     if not master.exists() and source.exists():
         shutil.copy2(source, master)
 
-logo = Image.open(originals / "vault-logo-original.jpeg").convert("RGBA")
-a = np.array(logo)
-brightness = a[:, :, :3].max(axis=2).astype(float)
-a[:, :, 3] = np.clip((brightness - 6) / 15 * 255, 0, 255).astype("uint8")
-logo = Image.fromarray(a)
-bbox = logo.getchannel("A").getbbox()
-logo = logo.crop(bbox)
-logoCanvas = Image.new("RGBA", (1440, 880), (0, 0, 0, 0))
-fit = ImageOps.contain(logo, (1400, 840), Image.Resampling.LANCZOS)
-logoCanvas.alpha_composite(fit, ((1440 - fit.width) // 2, (880 - fit.height) // 2))
-
+manifest_path = out / "manifest.json"
 manifest = {
     "method": "High-resolution supplied brand masters with Lanczos responsive scaling and gentle sharpening.",
     "limitation": "4K-sized WebP files are scaled from the highest-resolution supplied masters.",
     "assets": {},
 }
-for w in [360, 720, 1440]:
-    image = logoCanvas.resize((w, round(w * 880 / 1440)), Image.Resampling.LANCZOS)
-    image.save(out / f"vault-logo-{w}.webp", "WEBP", quality=100, method=6, exact=True)
+if args.logo_only:
+    manifest = json.loads(manifest_path.read_text())
+
+# The supplied PNG already has alpha. Crop the mark and both lines of type
+# using the master's ink bounds (Pillow excludes the right and bottom edges).
+logo_path = root / "resources/brand/logo-master.png"
+logo_master = Image.open(logo_path)
+logo = logo_master.crop((228, 513, 1778, 1356))
+logo.save(ref_dir / "vault-logo.png", optimize=True)
+variants = []
+for width in (360, 720, 1440):
+    image = resize_artwork(logo, width)
+    filename = f"vault-logo-{width}.webp"
+    image.save(out / filename, "WEBP", lossless=True, quality=100, method=6, exact=True)
+    variants.append({"file": filename, "width": image.width, "height": image.height})
 manifest["assets"]["vault-logo"] = {
-    "sourceSize": list(Image.open(originals / "vault-logo-original.jpeg").size),
-    "variants": [
-        {"file": f"vault-logo-{w}.webp", "width": w, "height": round(w * 880 / 1440)}
-        for w in [360, 720, 1440]
-    ],
-    "source": "Higher-resolution owner-supplied logo; original colors retained.",
+    "sourceSize": list(logo_master.size),
+    "variants": variants,
+    "source": logo_path.relative_to(root).as_posix(),
+    "sourceSha256": hashlib.sha256(logo_path.read_bytes()).hexdigest(),
 }
 
-for name in [
-    "mountain-hero",
-    "sunset-sky",
-    "featured-planner-scene",
-    "reflection-mountains",
-    "hard-thing-first-book",
-]:
+# Only the infinity mark (rows 513–1029) belongs in the favicon.
+mark = logo_master.crop((0, 513, logo_master.width, 1030))
+mark = mark.crop(mark.getchannel("A").getbbox())
+side = max(mark.size)
+icon = Image.new("RGBA", (side, side))
+icon.paste(mark, ((side - mark.width) // 2, (side - mark.height) // 2))
+icon.resize((512, 512), Image.Resampling.LANCZOS).save(
+    root / "public/favicon.png", optimize=True
+)
+
+for name in scenes:
     image = Image.open(originals / f"{name}.png").convert("RGBA")
     maxWidth = (
         3840
@@ -152,20 +180,14 @@ for name in [
     )
     variants = []
     for width in widths:
-        size = (width, round(width * image.height / image.width))
-        enlarged = image.resize(size, Image.Resampling.LANCZOS)
-        alpha = enlarged.getchannel("A")
-        rgb = enlarged.convert("RGB").filter(
-            ImageFilter.UnsharpMask(radius=0.9, percent=65, threshold=3)
-        )
-        rgb.putalpha(alpha)
+        resized = resize_artwork(image, width)
         filename = f"{name}-{width}.webp"
-        rgb.save(out / filename, "WEBP", quality=95, method=6, exact=True)
+        resized.save(out / filename, "WEBP", quality=95, method=6, exact=True)
         variants.append(
             {
                 "file": filename,
                 "width": width,
-                "height": size[1],
+                "height": resized.height,
                 "bytes": (out / filename).stat().st_size,
             }
         )
@@ -188,18 +210,8 @@ for name in [
         flush=True,
     )
 
-raw = Image.open(originals / "vault-logo-original.jpeg").convert("RGBA")
-symbol = raw.crop((50, 265, 1204, 795))
-p = np.array(symbol)
-v = p[:, :, :3].max(axis=2).astype(float)
-p[:, :, 3] = np.clip((v - 6) / 15 * 255, 0, 255).astype("uint8")
-symbol = Image.fromarray(p)
-icon = Image.new("RGBA", (128, 128), "#081627")
-fit = ImageOps.contain(symbol, (116, 104), Image.Resampling.LANCZOS)
-icon.alpha_composite(fit, ((128 - fit.width) // 2, (128 - fit.height) // 2))
-icon.save(root / "public/favicon.png")
-(out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
 print(
-    "HD derivatives and high-resolution logo ready; total MB:",
+    "Logo and favicon ready; total HD assets (MB):",
     round(sum(p.stat().st_size for p in out.iterdir()) / 1024 / 1024, 2),
 )

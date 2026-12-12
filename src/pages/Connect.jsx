@@ -288,7 +288,7 @@ function MessageForm({ kind }) {
 }
 export function Reflection() {
   return (
-    <>
+    <div className="connect-page">
       <PageBanner
         eyebrow="BUILT WITH YOU"
         title="Your Ideas"
@@ -337,12 +337,12 @@ export function Reflection() {
           matters.
         </p>
       </section>
-    </>
+    </div>
   );
 }
 export function Contact() {
   return (
-    <>
+    <div className="connect-page">
       <PageBanner
         eyebrow="LET’S CONNECT"
         title="A conversation"
@@ -396,7 +396,7 @@ export function Contact() {
           <MessageForm kind="contact" />
         </div>
       </section>
-    </>
+    </div>
   );
 }
 export function FAQPage() {

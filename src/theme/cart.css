@@ -38,7 +38,7 @@
   background: transparent;
   border: 0;
   padding: 6px 2px;
-  color: #f5f4f0;
+  color: #ffffff;
   font-family: var(--sans);
   font-size: 13px;
   font-weight: 500;
@@ -330,7 +330,7 @@
       rgba(8, 22, 39, 0) 62%
     ),
     linear-gradient(180deg, #0b1e34 0%, #081627 100%);
-  color: #f5f4f0;
+  color: #ffffff;
   border-radius: 14px;
   border: 1px solid rgba(245, 184, 98, 0.28);
   padding: clamp(22px, 3.2vw, 30px);
@@ -353,7 +353,7 @@
   margin: 0 auto;
   font-size: 13.5px;
   line-height: 1.55;
-  color: rgba(245, 244, 240, 0.76);
+  color: rgba(255, 255, 255, 0.76);
   max-width: 52ch;
 }
 
@@ -385,7 +385,7 @@
   font-family: var(--sans);
   font-size: 24px;
   font-weight: 700;
-  color: rgba(245, 244, 240, 0.65);
+  color: rgba(255, 255, 255, 0.65);
   text-decoration: line-through;
   text-decoration-color: rgba(245, 184, 98, 0.78);
   text-decoration-thickness: 2px;
@@ -394,7 +394,7 @@
 .cart-price-stat--original span {
   margin-top: 3px;
   font-size: 11px;
-  color: rgba(245, 244, 240, 0.62);
+  color: rgba(255, 255, 255, 0.62);
 }
 
 .cart-price-stat--savings {
@@ -436,18 +436,31 @@
   height: 34px;
   flex-shrink: 0;
   border-radius: 999px;
-  border: 1px solid rgba(245, 184, 98, 0.4);
   background: rgba(255, 255, 255, 0.07);
-  color: #f5f4f0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
 }
 
-.cart-slider-step:hover:not(:disabled) {
-  background: rgba(245, 184, 98, 0.2);
-  color: #f5b862;
+.cart-slider-step--minus {
+  color: var(--tone-minus, #ffffff);
+  border: 1px solid
+    color-mix(in srgb, var(--tone-minus, #ffffff) 45%, transparent);
+}
+
+.cart-slider-step--plus {
+  color: var(--tone-plus, #ffffff);
+  border: 1px solid
+    color-mix(in srgb, var(--tone-plus, #ffffff) 45%, transparent);
+}
+
+.cart-slider-step--minus:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tone-minus, #ffffff) 20%, transparent);
+}
+
+.cart-slider-step--plus:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tone-plus, #ffffff) 20%, transparent);
 }
 
 .cart-slider-step:disabled {
@@ -470,8 +483,8 @@
   border-radius: 999px;
   background: linear-gradient(
     90deg,
-    #f5b862 0%,
-    #f5b862 var(--slider-pct, 50%),
+    var(--price-tone, #ffffff) 0%,
+    var(--price-tone, #ffffff) var(--slider-pct, 50%),
     rgba(255, 255, 255, 0.18) var(--slider-pct, 50%),
     rgba(255, 255, 255, 0.18) 100%
   );
@@ -479,8 +492,9 @@
   cursor: pointer;
 }
 
+.cart-slider-step:focus-visible,
 .cart-price-range:focus-visible {
-  outline: 2px solid #f5b862;
+  outline: 2px solid var(--price-tone, #ffffff);
   outline-offset: 5px;
 }
 
@@ -490,8 +504,12 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: radial-gradient(circle, #081627 0 32%, #f5b862 35% 100%);
-  border: 2px solid #fff6e5;
+  background: radial-gradient(
+    circle,
+    #081627 0 32%,
+    var(--price-tone, #ffffff) 35% 100%
+  );
+  border: 2px solid #ffffff;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
   cursor: grab;
 }
@@ -500,8 +518,12 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: radial-gradient(circle, #081627 0 32%, #f5b862 35% 100%);
-  border: 2px solid #fff6e5;
+  background: radial-gradient(
+    circle,
+    #081627 0 32%,
+    var(--price-tone, #ffffff) 35% 100%
+  );
+  border: 2px solid #ffffff;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
   cursor: grab;
 }
@@ -517,7 +539,7 @@
   font-family: var(--sans);
   font-size: 34px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--price-tone, #ffffff);
   letter-spacing: -0.5px;
 }
 
@@ -526,7 +548,7 @@
   font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.4px;
-  color: rgba(245, 244, 240, 0.7);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .cart-special-banner {
@@ -573,6 +595,10 @@
   font-weight: 500;
 }
 
+.cart-special-banner-left bdi {
+  white-space: nowrap;
+}
+
 .cart-special-total {
   display: inline-flex;
   align-items: center;
@@ -582,10 +608,13 @@
   background: rgba(245, 184, 98, 0.18);
   border: 1px solid rgba(245, 184, 98, 0.42);
   font-size: 12.5px;
-  color: #f5f4f0;
+  color: #ffffff;
 }
 
 .cart-special-total strong {
+  /* Reserve the full dollar amount so the pill never changes flex rows. */
+  display: inline-block;
+  min-width: 3ch;
   color: #f5b862;
   font-weight: 700;
 }
@@ -776,7 +805,7 @@
 
 .cart-method-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   padding: 6px;
   border-radius: 12px;
@@ -872,36 +901,6 @@
   font-weight: 700;
   color: #081627;
   letter-spacing: -0.2px;
-}
-
-.cart-ep-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-family: var(--sans);
-  font-size: 16px;
-  font-weight: 800;
-  color: #0a2540;
-  letter-spacing: -0.5px;
-}
-
-.cart-ep-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #1bbf6b;
-}
-
-.cart-jc-badge {
-  font-family: var(--sans);
-  font-size: 13px;
-  font-weight: 800;
-  color: #b71c1c;
-  letter-spacing: -0.3px;
-}
-
-.cart-jc-badge span {
-  color: #d97706;
 }
 
 .cart-provider-logo--bank {
@@ -1137,12 +1136,6 @@
   color: #081627;
 }
 
-.cart-local-pkr-note {
-  margin: -6px 0 14px;
-  font-size: 12px;
-  color: #526170;
-}
-
 .cart-summary-secure-box {
   display: flex;
   align-items: center;
@@ -1236,6 +1229,16 @@
     animation: cart-step-enter 0.36s cubic-bezier(0.25, 1, 0.5, 1);
   }
 
+  .cart-special-banner {
+    transition:
+      opacity 120ms linear,
+      transform 120ms linear;
+  }
+
+  .cart-summary-row--discount {
+    transition: opacity 120ms linear;
+  }
+
   .cart-proceed-btn,
   .cart-pay-now-btn,
   .cart-slider-step,
@@ -1278,8 +1281,8 @@
     order: -1;
   }
 
-  .cart-method-tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .cart-method-tab {
+    padding-inline: 6px;
   }
 }
 
@@ -1295,6 +1298,11 @@
 
   .cart-price-chooser {
     padding: 18px 14px;
+  }
+
+  /* Keep two-digit savings on one line even at 320px. */
+  .cart-price-stat--savings {
+    padding-inline: 6px;
   }
 
   .cart-provider-card {

@@ -55,6 +55,8 @@ try {
         left: r(".product-gallery-commerce"),
         right: r(".product-detail-copy"),
         title: r(".product-detail-copy h1"),
+        detailsGap:
+          r(".product-information").y - r(".product-information-subtitle").b,
         price: r(".product-detail-copy>.button"),
         y: scrollY,
       };
@@ -75,32 +77,9 @@ try {
     await expect(page.locator(".product-information-subtitle")).toHaveText(
       productInformation.subtitle,
     );
-    await expect(page.locator(".product-summary-card")).toHaveCount(1);
-    await expect(page.locator(".product-summary-column")).toHaveCount(3);
-    await expect(page.locator(".product-summary-tag")).toHaveText([
-      "Procrastination",
-      "Loss of Focus",
-      "Falling Off Track",
-    ]);
-    const summaryOrder = await page.evaluate(() => {
-      const sub = document
-        .querySelector(".product-information-subtitle")
-        .getBoundingClientRect();
-      const card = document
-        .querySelector(".product-summary-card")
-        .getBoundingClientRect();
-      const info = document
-        .querySelector(".product-information")
-        .getBoundingClientRect();
-      return {
-        subBottom: sub.bottom,
-        cardTop: card.top,
-        cardBottom: card.bottom,
-        infoTop: info.top,
-      };
-    });
-    assert(summaryOrder.cardTop >= summaryOrder.subBottom - 1);
-    assert(summaryOrder.infoTop >= summaryOrder.cardBottom - 1);
+    await expect(
+      page.locator(".product-information-subtitle + .product-information"),
+    ).toHaveCount(1);
     await expect(reader.locator("li")).toHaveCount(45);
     await expect(
       page.locator(".product-detail-copy>.product-feature-list"),
@@ -163,7 +142,7 @@ try {
   await page.screenshot({
     path: "qa-artifacts/product-information/desktop.png",
   });
-  for (const width of [1440, 1024, 853, 390, 320]) {
+  for (const width of [1440, 1024, 853, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 1100 });
     await go("the-hard-thing-first");
     assert.equal(normalize(await reader.innerText()), expected);
@@ -174,6 +153,10 @@ try {
     );
     assert(await reader.evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
     const g = await geometry();
+    assert(
+      g.detailsGap >= 18 && g.detailsGap <= 22,
+      `Unexpected Product Details gap of ${g.detailsGap}px at ${width}px`,
+    );
     if (width > 780) {
       assert(Math.abs(g.left.h - g.right.h) < 1);
       assert(Math.abs(g.left.w - g.right.w) < 1);
@@ -186,7 +169,7 @@ try {
     path: "qa-artifacts/product-information/mobile.png",
   });
   console.log(
-    "✓ 50/50 desktop alignment and readable mobile layout at five widths",
+    "✓ 50/50 desktop alignment, Product Details spacing, and readable mobile layout at six widths",
   );
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.emulateMedia({ reducedMotion: "no-preference" });

@@ -16,7 +16,6 @@ import {
   Plus,
   ShieldCheck,
   ShoppingBag,
-  Smartphone,
   Trash2,
   Zap,
 } from "lucide-react";
@@ -34,18 +33,55 @@ import { artwork } from "../content/reference-artwork";
 import { useCart } from "../cart/CartContext";
 import { PageBanner } from "./Connect";
 import {
+  SLIDER_DEFAULT_PRICE as SLIDER_MIDPOINT,
   SLIDER_MAX_PRICE,
   SLIDER_MIN_PRICE,
   SLIDER_ORIGINAL_PRICE,
   SLIDER_SPECIAL_DISCOUNT,
   playPriceSliderTick,
+  sliderNetUsd,
 } from "../utils/sliderAudio";
+
+const PRICE_TONE_NEUTRAL = [255, 255, 255]; // #ffffff
+const PRICE_TONE_HIGH = [235, 28, 36]; // #EB1C24
+const PRICE_TONE_LOW = [0, 158, 73]; // #009E49
+const SLIDER_HALF_RANGE = (SLIDER_MAX_PRICE - SLIDER_MIN_PRICE) / 2;
+const SPECIAL_DISCOUNT_LABEL = `−$${SLIDER_SPECIAL_DISCOUNT.toFixed(2)}`;
+
+// Neutral at the track midpoint; red toward the max, green toward the min.
+function priceTone(value) {
+  const position = Math.max(
+    -1,
+    Math.min(1, (value - SLIDER_MIDPOINT) / SLIDER_HALF_RANGE),
+  );
+  const target = position > 0 ? PRICE_TONE_HIGH : PRICE_TONE_LOW;
+  const intensity = Math.abs(position);
+  const rgb = PRICE_TONE_NEUTRAL.map((channel, i) =>
+    Math.round(channel + (target[i] - channel) * intensity),
+  );
+  return `rgb(${rgb.join(", ")})`;
+}
+
+// Clamp each sign to its own half of the track; the other stays at neutral.
+function stepTones(value) {
+  return {
+    minus: priceTone(Math.min(value, SLIDER_MIDPOINT)),
+    plus: priceTone(Math.max(value, SLIDER_MIDPOINT)),
+  };
+}
+
+// Fade the banner and summary row together; the discount lands only at full reveal.
+function offerReveal(value) {
+  return Math.max(
+    0,
+    Math.min(1, (SLIDER_MIDPOINT - value) / SLIDER_HALF_RANGE),
+  );
+}
 
 const PAYMENT_CATEGORIES = [
   { id: "international", label: "International", defaultMethod: "payoneer" },
-  { id: "local", label: "Local", defaultMethod: "easypaisa" },
-  { id: "bank", label: "Bank", defaultMethod: "bank" },
   { id: "crypto", label: "Crypto", defaultMethod: "crypto" },
+  { id: "bank", label: "Bank", defaultMethod: "bank" },
 ];
 
 const PAYMENT_PROVIDERS = [
@@ -56,28 +92,16 @@ const PAYMENT_PROVIDERS = [
     subtitle: "Global transfers. Local withdrawal.",
   },
   {
-    id: "easypaisa",
-    category: "local",
-    title: "Easypaisa",
-    subtitle: "Pay with your Easypaisa account.",
-  },
-  {
-    id: "jazzcash",
-    category: "local",
-    title: "JazzCash",
-    subtitle: "Quick and secure mobile payment.",
+    id: "crypto",
+    category: "crypto",
+    title: "USDT",
+    subtitle: "Fast. Secure. Global.",
   },
   {
     id: "bank",
     category: "bank",
     title: "Bank Transfer",
     subtitle: "All major banks supported.",
-  },
-  {
-    id: "crypto",
-    category: "crypto",
-    title: "Bitcoin, Ethereum, USDT & More",
-    subtitle: "Fast. Secure. Global.",
   },
 ];
 
@@ -116,31 +140,6 @@ function ProviderLogo({ id }) {
       </span>
     );
   }
-  if (id === "easypaisa") {
-    return (
-      <span
-        className="cart-provider-logo cart-provider-logo--easypaisa"
-        aria-hidden="true"
-      >
-        <span className="cart-ep-badge">
-          <span className="cart-ep-dot" />
-          ep
-        </span>
-      </span>
-    );
-  }
-  if (id === "jazzcash") {
-    return (
-      <span
-        className="cart-provider-logo cart-provider-logo--jazzcash"
-        aria-hidden="true"
-      >
-        <span className="cart-jc-badge">
-          Jazz<span>Cash</span>
-        </span>
-      </span>
-    );
-  }
   if (id === "bank") {
     return (
       <span
@@ -165,9 +164,14 @@ function ProviderLogo({ id }) {
 
 function CategoryIcon({ id }) {
   if (id === "international") return <Globe size={14} />;
-  if (id === "local") return <Smartphone size={14} />;
   if (id === "bank") return <Landmark size={14} />;
-  return <span className="cart-tab-crypto-glyph">₿</span>;
+  if (id === "crypto")
+    return (
+      <span className="cart-tab-crypto-glyph" aria-hidden="true">
+        ₿
+      </span>
+    );
+  return null;
 }
 
 export function Cart() {
@@ -210,7 +214,7 @@ export function Cart() {
       setQuote({
         products: [],
         unavailableIds: [],
-        totals: { USD: 0, PKR: 0 },
+        totals: { USD: 0 },
         demoMode: true,
       });
       setLoading(false);
@@ -286,24 +290,20 @@ export function Cart() {
     setNotice("Unavailable items were removed from your cart.");
   };
 
+  const tones = stepTones(chosenPrice);
+  const reveal = offerReveal(chosenPrice);
   const sliderSavings = SLIDER_ORIGINAL_PRICE - chosenPrice;
   const percentOff = Math.round((sliderSavings / SLIDER_ORIGINAL_PRICE) * 100);
-  const totalSavings = sliderSavings + SLIDER_SPECIAL_DISCOUNT;
+  const discountActive = reveal >= 1;
+  const totalSavings =
+    sliderSavings + (discountActive ? SLIDER_SPECIAL_DISCOUNT : 0);
   const extraUsd = extraProducts.reduce(
     (sum, item) => sum + item.price_usd / 100,
     0,
   );
   const subtotalUsd = chosenPrice + extraUsd;
   const finalUsd =
-    Math.max(10, chosenPrice - SLIDER_SPECIAL_DISCOUNT) + extraUsd;
-  const extraPkrMinor = extraProducts.reduce(
-    (sum, item) => sum + item.price_pkr,
-    0,
-  );
-  const finalPkrMinor =
-    Math.max(10, chosenPrice - SLIDER_SPECIAL_DISCOUNT) * 280 * 100 +
-    extraPkrMinor;
-  const isLocalMobile = method === "easypaisa" || method === "jazzcash";
+    (discountActive ? sliderNetUsd(chosenPrice) : chosenPrice) + extraUsd;
 
   const submitPayment = async () => {
     if (!products.length || unavailableIds.length > 0) return;
@@ -317,7 +317,7 @@ export function Cart() {
     setBusy(true);
     setCheckoutError("");
     try {
-      const currency = isLocalMobile ? "PKR" : "USD";
+      const currency = "USD";
       const response = await api("/api/cart/checkout", {
         method: "POST",
         body: {
@@ -381,7 +381,7 @@ export function Cart() {
         accent={isStep2Active ? "Your Order." : "Your Price."}
         description={
           isStep2Active
-            ? "Select an international, local, bank, or crypto option for instant digital access."
+            ? "Select an international, crypto, or bank payment option for instant digital access."
             : "Adjust what feels fair for your daily discipline planner before secure checkout."
         }
       />
@@ -563,6 +563,11 @@ export function Cart() {
                 <section
                   className="cart-price-chooser"
                   aria-labelledby="choose-price-heading"
+                  style={{
+                    "--price-tone": priceTone(chosenPrice),
+                    "--tone-minus": tones.minus,
+                    "--tone-plus": tones.plus,
+                  }}
                 >
                   <div className="cart-price-chooser-header">
                     <h3 id="choose-price-heading">You Choose the Price</h3>
@@ -584,7 +589,7 @@ export function Cart() {
                       <div className="cart-slider-controls">
                         <button
                           type="button"
-                          className="cart-slider-step"
+                          className="cart-slider-step cart-slider-step--minus"
                           onClick={() => handlePriceChange(chosenPrice - 1)}
                           disabled={chosenPrice <= SLIDER_MIN_PRICE}
                           aria-label="Decrease chosen price"
@@ -618,7 +623,7 @@ export function Cart() {
 
                         <button
                           type="button"
-                          className="cart-slider-step"
+                          className="cart-slider-step cart-slider-step--plus"
                           onClick={() => handlePriceChange(chosenPrice + 1)}
                           disabled={chosenPrice >= SLIDER_MAX_PRICE}
                           aria-label="Increase chosen price"
@@ -644,7 +649,14 @@ export function Cart() {
                     </div>
                   </div>
 
-                  <div className="cart-special-banner">
+                  <div
+                    className="cart-special-banner"
+                    style={{
+                      opacity: reveal,
+                      transform: `translateY(${(1 - reveal) * 6}px)`,
+                    }}
+                    aria-hidden={reveal === 0 ? "true" : undefined}
+                  >
                     <div className="cart-special-banner-left">
                       <span className="cart-special-icon" aria-hidden="true">
                         <Gift size={18} />
@@ -652,8 +664,8 @@ export function Cart() {
                       <div>
                         <strong>You have unlocked a special offer!</strong>
                         <span>
-                          ${SLIDER_SPECIAL_DISCOUNT} additional discount
-                          applied.
+                          Additional discount applied:{" "}
+                          <bdi>{SPECIAL_DISCOUNT_LABEL}</bdi>
                         </span>
                       </div>
                     </div>
@@ -688,12 +700,16 @@ export function Cart() {
                         <strong>${(item.price_usd / 100).toFixed(2)}</strong>
                       </div>
                     ))}
-                    <div className="cart-summary-row cart-summary-row--discount">
+                    <div
+                      className="cart-summary-row cart-summary-row--discount"
+                      style={{ opacity: reveal }}
+                      aria-hidden={reveal === 0 ? "true" : undefined}
+                    >
                       <span>
                         <CheckCircle2 size={15} />
                         Special Offer Discount
                       </span>
-                      <strong>- ${SLIDER_SPECIAL_DISCOUNT.toFixed(2)}</strong>
+                      <strong>{SPECIAL_DISCOUNT_LABEL}</strong>
                     </div>
                   </div>
 
@@ -877,9 +893,7 @@ export function Cart() {
                         </div>
                         <div className="is-discount">
                           <span>Discount</span>
-                          <strong>
-                            - ${SLIDER_SPECIAL_DISCOUNT.toFixed(2)}
-                          </strong>
+                          <strong>{SPECIAL_DISCOUNT_LABEL}</strong>
                         </div>
                       </div>
 
@@ -889,13 +903,6 @@ export function Cart() {
                           ${finalUsd.toFixed(2)}
                         </strong>
                       </div>
-
-                      {isLocalMobile && (
-                        <p className="cart-local-pkr-note">
-                          Local mobile wallet settlement:{" "}
-                          <strong>{money(finalPkrMinor, "PKR")}</strong>
-                        </p>
-                      )}
 
                       <div className="cart-summary-secure-box">
                         <ShieldCheck size={18} />

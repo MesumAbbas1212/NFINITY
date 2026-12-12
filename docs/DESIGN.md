@@ -2,7 +2,7 @@
 
 Reference: `resources/design-reference.jpeg` (853 × 1280).
 
-The homepage is reconstructed from the supplied composition using real HTML copy and functional controls. Its mountain scene, planner cover, logo, and right-hand Reflection illustration come from that reference. Screenshot text on the left of the photographic bands is replaced by live text; the low-detail backdrop behind it is reconstructed. The original right-hand photography and cover artwork remain intact.
+The homepage is reconstructed from the supplied composition using real HTML copy and functional controls. Its mountain scene, planner cover, and right-hand Reflection illustration come from that reference. Screenshot text on the left of the photographic bands is replaced by live text; the low-detail backdrop behind it is reconstructed. The original right-hand photography and cover artwork remain intact.
 
 ## Desktop composition
 
@@ -25,11 +25,11 @@ The palette is recorded in `src/theme/palette.json` with sampling information. P
 
 - Navy: `#031c30`; deeper photographic/navy surface: `#011627`.
 - Header gradient endpoints: `#02162e` and `#153147`.
-- Ivory: `#f5f4f0`.
-- Gold lettering: `#e5b052`; brighter gold CTA: `#f3bc5f`.
+- White paper (`--ivory`): `#ffffff`.
+- Gold lettering: `#cf8b19`; brighter gold CTA: `#f3bc5f`.
 - Muted gold/dividers: `#b49865`.
 
-The prior green values in the base CSS have been replaced, and the new design system is applied to public pages, every member view, checkout/product previews, all dialogs, legal/newsletter pages, and the administrator workspace. Semantic error colors remain distinguishable. Some legacy variable/class names remain for compatibility but resolve to the new navy/ivory/gold system.
+The prior green values in the base CSS have been replaced, and the new design system is applied to public pages, every member view, checkout/product previews, all dialogs, legal/newsletter pages, and the administrator workspace. Semantic error colors remain distinguishable. Some legacy variable/class names remain for compatibility but resolve to the new navy/white/gold system.
 
 ## Intentional functional additions
 
@@ -42,11 +42,11 @@ The prior green values in the base CSS have been replaced, and the new design sy
 
 ## New screens
 
-About, Reflection, Contact, and FAQ use a navy title band, gold emphasis, ivory content surfaces, serif headings, thin gold dividers, and gold CTAs. Contact/Reflection submissions are private, validated, consent-recorded database entries. The administrator inbox supports review, archive, and confirmed deletion.
+About, Reflection, Contact, and FAQ use a navy title band, gold emphasis, light content surfaces (the About purpose band is `#ece8de`; Reflection and Contact wrap white cards in `#EBE7DF`), serif headings, thin gold dividers, and gold CTAs. Contact/Reflection submissions are private, validated, consent-recorded database entries. The administrator inbox supports review, archive, and confirmed deletion.
 
 ## Reference artwork resolution
 
-The supplied reference is a compressed 853px-wide JPEG. In release 2.4, its artwork is preserved and upscaled/sharpened into responsive 4K-sized files; no generative scene recreation or color grading was used. The logo now comes from the larger owner-supplied original. The original cover/scene detail remains limited by the screenshot; true native-resolution source artwork can improve it further. See CART-AND-HD.md.
+The supplied reference is a compressed 853px-wide JPEG. In release 2.4, its artwork is preserved and upscaled/sharpened into responsive 4K-sized files; no generative scene recreation or color grading was used. The header and footer logo comes from the separate transparent master at `resources/brand/logo-master.png`. The original cover/scene detail remains limited by the screenshot; true native-resolution source artwork can improve it further. See CART-AND-HD.md.
 
 ## Verification
 

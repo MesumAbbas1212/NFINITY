@@ -3,8 +3,8 @@
   "navy_deep": "#011627",
   "header_left": "#02162e",
   "header_right": "#153147",
-  "ivory": "#f5f4f0",
-  "gold": "#e5b052",
+  "ivory": "#ffffff",
+  "gold": "#cf8b19",
   "gold_bright": "#f3bc5f",
   "gold_muted": "#b49865",
   "ink": "#102a3c",
@@ -19,7 +19,7 @@
     "navy_deep": [20, 730],
     "header_left": [15, 20],
     "header_right": [835, 20],
-    "gold": "Most frequent solid gold inside FIRST: rgb(229,176,82)",
+    "gold": "Brand gold override (not sampled): rgb(207,139,25)",
     "gold_bright": "Most frequent light gold inside the featured CTA: rgb(243,188,95)"
   }
 }

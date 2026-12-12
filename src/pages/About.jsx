@@ -46,26 +46,28 @@ export function About() {
           <span>Purpose Beyond Categories. Ideas Into Solutions.</span>
         </div>
       </section>
-      <section className="container brand-about-beginning">
-        <div>
-          <Eyebrow>ONE PURPOSEFUL BEGINNING</Eyebrow>
-          <h2>The Hard Thing First.</h2>
-          <p>
-            A discipline planner built around a simple idea: meaningful progress
-            begins with doing what matters, even when it feels difficult. Small
-            steps. Big changes.
-          </p>
-          <Button to="/products" arrow>
-            Explore the planner
-          </Button>
-        </div>
-        <div className="brand-next">
-          <MessageSquare size={33} />
-          <h3>The next idea could start with you.</h3>
-          <p>Tell us what you need or what you wish existed.</p>
-          <Link className="text-link" to="/reflection">
-            Share your reflection <ArrowRight size={17} />
-          </Link>
+      <section className="brand-about-beginning">
+        <div className="container brand-about-beginning-grid">
+          <div>
+            <Eyebrow>ONE PURPOSEFUL BEGINNING</Eyebrow>
+            <h2>The Hard Thing First.</h2>
+            <p>
+              A discipline planner built around a simple idea: meaningful
+              progress begins with doing what matters, even when it feels
+              difficult. Small steps. Big changes.
+            </p>
+            <Button to="/products" arrow>
+              Explore the planner
+            </Button>
+          </div>
+          <div className="brand-next">
+            <MessageSquare size={33} />
+            <h3>The next idea could start with you.</h3>
+            <p>Tell us what you need or what you wish existed.</p>
+            <Link className="text-link" to="/reflection">
+              Share your reflection <ArrowRight size={17} />
+            </Link>
+          </div>
         </div>
       </section>
       <section className="brand-values" id="values">

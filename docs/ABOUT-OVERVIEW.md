@@ -14,7 +14,7 @@ The existing two-column layout is retained on desktop/tablet. The existing respo
 
 ## Content source
 
-`src/content/brand-overview.js` contains the exact text pasted in the request, rendered as headings, paragraphs, and a semantic five-item list by `src/components/BrandOverview.jsx`.
+`src/content/brand-overview.js` contains the exact text pasted in the request, rendered as headings, paragraphs, and a semantic two-item list by `src/components/BrandOverview.jsx`.
 
 The attached PDF is retained at `resources/content/NFYNYTY_VAULT_Brand_Overview_Revised.pdf`. It includes additional closing material and different phrasing in a few places. The explicitly pasted “Text Content to insert” was treated as authoritative; attachment-only material was not silently appended.
 

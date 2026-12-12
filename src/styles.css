@@ -1,14 +1,14 @@
 @import url("/fonts/inter.css");
 @import url("/fonts/playfair.css");
 :root {
-  --paper: #f5f4f0;
-  --white: #f5f4f0;
+  --paper: #ffffff;
+  --white: #ffffff;
   --ink: #031c30;
   --muted: #29465a;
   --green: #29465a;
   --green-dark: #031c30;
   --soft-green: #ece8de;
-  --cream: #f5f4f0;
+  --cream: #ffffff;
   --beige: #ece8de;
   --border: #d6c9ad;
   --serif: "Playfair Display", Georgia, serif;
@@ -291,7 +291,7 @@ textarea:focus-visible {
   height: 85px;
   position: sticky;
   top: 0;
-  background: #f5f4f0f5;
+  background: #fffffff5;
   backdrop-filter: blur(14px);
   z-index: 40;
   border-bottom: 1px solid #d6c9adaa;
@@ -565,7 +565,7 @@ textarea:focus-visible {
   position: absolute;
   left: 22px;
   top: 22px;
-  background: #f5f4f0e6;
+  background: #ffffffe6;
   border: 1px solid #d6c9ad6b;
   color: #526b7c;
   padding: 8px 12px;
@@ -587,7 +587,7 @@ textarea:focus-visible {
   position: absolute;
   left: -28px;
   bottom: 62px;
-  background: #f5f4f0f7;
+  background: #fffffff7;
   display: flex;
   align-items: center;
   gap: 15px;
@@ -664,7 +664,7 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 .pillar-section {
-  background: #f5f4f0;
+  background: #ffffff;
   border-block: 1px solid #d6c9ad;
   padding: 48px 0 52px;
 }
@@ -721,7 +721,7 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #f5f4f0a8;
+  background: #ffffffa8;
   color: #526b7c;
 }
 .focus .pillar-icon {
@@ -796,7 +796,7 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f5f4f0ea;
+  background: #ffffffea;
   border-radius: 50%;
   color: var(--green);
   opacity: 0;
@@ -1019,15 +1019,15 @@ textarea:focus-visible {
     linear-gradient(
       117deg,
       transparent 43%,
-      #f5f4f027 44%,
-      #f5f4f040 52%,
+      #ffffff27 44%,
+      #ffffff40 52%,
       transparent 53%
     ),
     linear-gradient(
       117deg,
       transparent 68%,
-      #f5f4f025 69%,
-      #f5f4f00f 78%,
+      #ffffff25 69%,
+      #ffffff0f 78%,
       transparent 79%
     );
 }
@@ -1040,8 +1040,8 @@ textarea:focus-visible {
   height: 295px;
   background: repeating-linear-gradient(
     0deg,
-    #f5f4f0,
-    #f5f4f0 3px,
+    #ffffff,
+    #ffffff 3px,
     #ece8de 4px
   );
   box-shadow: 4px 5px 11px #01162721;
@@ -1194,8 +1194,8 @@ textarea:focus-visible {
 .premium .planner-page {
   background: repeating-linear-gradient(
     0deg,
-    #f5f4f0,
-    #f5f4f0 3px,
+    #ffffff,
+    #ffffff 3px,
     #ece8de 4px
   );
 }
@@ -1213,7 +1213,7 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f5f4f0;
+  background: #ffffff;
   border-radius: 50%;
   color: #526b7c;
   flex-shrink: 0;
@@ -1265,7 +1265,7 @@ textarea:focus-visible {
   color: #687b87;
 }
 .newsletter-input {
-  background: #f5f4f0;
+  background: #ffffff;
   border: 1px solid #d6c9ad;
   border-radius: 4px;
   display: flex;
@@ -1496,7 +1496,7 @@ textarea:focus-visible {
 .article-editor-textarea {
   border: 1px solid #d6c9ad;
   border-radius: 4px;
-  background: #f5f4f0;
+  background: #ffffff;
   color: var(--ink);
   padding: 11px 12px;
   min-height: 43px;
@@ -1547,7 +1547,7 @@ textarea:focus-visible {
   gap: 8px;
   align-items: flex-start;
   padding: 11px 12px;
-  background: #f5f4f0;
+  background: #ffffff;
   border: 1px solid #d6c9ad;
   border-radius: 4px;
   margin: 13px 0;
@@ -1597,7 +1597,7 @@ textarea:focus-visible {
   max-width: 420px;
 }
 .toast {
-  background: #f5f4f0;
+  background: #ffffff;
   color: var(--green);
   border: 1px solid #d6c9ad;
   box-shadow: 0 6px 30px #01162718;
@@ -1648,7 +1648,7 @@ textarea:focus-visible {
   text-align: center;
   color: #687b87;
   min-height: 265px;
-  background: #f5f4f0;
+  background: #ffffff;
   border: 1px dashed #d6c9ad;
   border-radius: 5px;
 }
@@ -1702,7 +1702,7 @@ textarea:focus-visible {
   display: flex;
   gap: 4px;
   padding: 4px;
-  background: #f5f4f0;
+  background: #ffffff;
   border: 1px solid #d6c9ad;
   border-radius: 4px;
   margin-bottom: 24px;
@@ -1715,7 +1715,7 @@ textarea:focus-visible {
   color: #687b87;
 }
 .auth-tabs > button.active {
-  background: #f5f4f0;
+  background: #ffffff;
   box-shadow: 0 1px 3px #01162710;
   color: var(--green);
 }
@@ -1800,7 +1800,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 10px;
   min-height: 40px;
-  background: #f5f4f0;
+  background: #ffffff;
   border: 1px solid #d6c9ad;
   border-radius: 4px;
   padding: 7px 12px;
@@ -1854,7 +1854,7 @@ textarea:focus-visible {
   align-items: center;
   font-size: 9px;
   padding: 9px 12px;
-  background: #f5f4f0;
+  background: #ffffff;
 }
 .search-suggestions > p {
   font-size: 10px;
@@ -1883,7 +1883,7 @@ textarea:focus-visible {
   color: #526b7c;
 }
 .search-result:hover {
-  background: #f5f4f0;
+  background: #ffffff;
 }
 .search-result > span {
   flex: 1;
@@ -1921,7 +1921,7 @@ textarea:focus-visible {
 }
 /* The library */
 .page-intro {
-  background: #f5f4f0;
+  background: #ffffff;
   text-align: center;
   padding: 59px 0 49px;
   border-bottom: 1px solid #d6c9ad;
@@ -1982,7 +1982,7 @@ textarea:focus-visible {
 }
 .filter-tabs button:hover {
   color: var(--green);
-  background: #f5f4f0;
+  background: #ffffff;
 }
 .filter-tabs button.active {
   background: var(--green);
@@ -1996,7 +1996,7 @@ textarea:focus-visible {
 .featured-article {
   display: grid;
   grid-template-columns: 1.12fr 1fr;
-  background: #f5f4f0;
+  background: #ffffff;
   border: 1px solid #d6c9ad;
   border-radius: 5px;
   overflow: hidden;
@@ -2017,7 +2017,7 @@ textarea:focus-visible {
   position: absolute;
   left: 22px;
   top: 22px;
-  background: #f5f4f0ee;
+  background: #ffffffee;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -2265,7 +2265,7 @@ textarea:focus-visible {
   letter-spacing: -0.4px;
 }
 .article-body > blockquote {
-  background: #f5f4f0;
+  background: #ffffff;
   border-left: 2px solid #d6c9ad;
   padding: 26px 30px;
   margin: 32px 0;
@@ -2298,7 +2298,7 @@ textarea:focus-visible {
 }
 .article-takeaway {
   border: 1px solid #d6c9ad;
-  background: #f5f4f0;
+  background: #ffffff;
   padding: 27px 31px;
   border-radius: 5px;
   margin: 33px 0 30px;
@@ -2355,7 +2355,7 @@ textarea:focus-visible {
   z-index: 45;
 }
 .quotes-intro {
-  background: #f5f4f0;
+  background: #ffffff;
 }
 .quotes-section {
   padding-top: 35px;
@@ -2448,7 +2448,7 @@ textarea:focus-visible {
   gap: 24px;
 }
 .quote-card {
-  background: #f5f4f0;
+  background: #ffffff;
   border: 1px solid #d6c9ad;
   border-radius: 5px;
   padding: 26px 27px 17px;
@@ -2564,7 +2564,7 @@ textarea:focus-visible {
 }
 /* Good intentions, made tangible */
 .shop-intro {
-  background: #f5f4f0;
+  background: #ffffff;
 }
 .shop-section {
   padding-top: 35px;
@@ -2577,7 +2577,7 @@ textarea:focus-visible {
   gap: 56px;
   border: 1px solid #d6c9ad;
   border-radius: 5px;
-  background: #f5f4f0;
+  background: #ffffff;
   padding: 23px;
   margin-bottom: 56px;
 }
@@ -2626,7 +2626,7 @@ textarea:focus-visible {
   border: 1px solid #d6c9ad;
   border-radius: 6px;
   overflow: hidden;
-  background: #f5f4f0;
+  background: #ffffff;
 }
 .product-card-art {
   display: block;
@@ -2654,7 +2654,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 6px;
   border: 1px solid #d6c9ad;
-  background: #f5f4f0e3;
+  background: #ffffffe3;
   padding: 7px 10px;
   border-radius: 3px;
   font-size: 6px;
@@ -2742,7 +2742,7 @@ textarea:focus-visible {
 .shop-philosophy {
   padding: 52px 0;
   text-align: center;
-  background: #f5f4f0;
+  background: #ffffff;
   border-block: 1px solid #d6c9ad;
 }
 .shop-philosophy .eyebrow {
@@ -2840,10 +2840,10 @@ textarea:focus-visible {
   color: #526b7c;
   font-size: 11px;
   margin-top: 15px;
-  background: #f5f4f0;
+  background: #ffffff;
 }
 .product-preview-button:hover {
-  background: #f5f4f0;
+  background: #ffffff;
 }
 .product-preview-button > svg:last-child {
   margin-left: auto;
@@ -2892,7 +2892,7 @@ textarea:focus-visible {
   padding: 13px 15px;
   font-size: 13px;
   color: #687b87;
-  background: #f5f4f0;
+  background: #ffffff;
 }
 .tier-selector > a > span {
   display: block;
@@ -2903,7 +2903,7 @@ textarea:focus-visible {
 }
 .tier-selector > a.selected {
   border-color: #d6c9ad;
-  background: #f5f4f0;
+  background: #ffffff;
   color: #526b7c;
 }
 .tier-selector > a.selected > span {
@@ -2967,7 +2967,7 @@ textarea:focus-visible {
   margin-top: 13px;
 }
 .product-howto {
-  background: #f5f4f0;
+  background: #ffffff;
   padding: 49px 0 51px;
   border-block: 1px solid #d6c9ad;
 }
@@ -3009,7 +3009,7 @@ textarea:focus-visible {
 }
 .planner-page-preview {
   max-width: 440px;
-  background: #f5f4f0;
+  background: #ffffff;
   border: 1px solid #d6c9ad;
   padding: 29px 33px;
   box-shadow: 0 8px 15px #01162720;
@@ -3073,7 +3073,7 @@ textarea:focus-visible {
 }
 .checkout-summary {
   border: 1px solid #d6c9ad;
-  background: #f5f4f0;
+  background: #ffffff;
   border-radius: 5px;
   align-self: start;
   padding: 18px;
@@ -3139,7 +3139,7 @@ textarea:focus-visible {
   align-items: flex-start;
   gap: 9px;
   border: 1px solid #d6c9ad;
-  background: #f5f4f0;
+  background: #ffffff;
   color: #526b7c;
   border-radius: 4px;
   padding: 12px 13px;
@@ -3212,7 +3212,7 @@ textarea:focus-visible {
   color: #687b87;
 }
 .payment-methods > label.selected {
-  background: #f5f4f0;
+  background: #ffffff;
   border-color: #d6c9ad;
 }
 .payment-methods input {
@@ -3265,7 +3265,7 @@ textarea:focus-visible {
   width: 76px;
   height: 76px;
   border-radius: 50%;
-  background: #f5f4f0;
+  background: #ffffff;
   color: #687b87;
   display: flex;
   align-items: center;
@@ -3289,7 +3289,7 @@ textarea:focus-visible {
 .order-receipt {
   border: 1px solid #d6c9ad;
   border-radius: 5px;
-  background: #f5f4f0;
+  background: #ffffff;
   text-align: left;
   padding: 25px 30px;
   max-width: 555px;
@@ -3360,7 +3360,7 @@ textarea:focus-visible {
 }
 /* A personal place to return to */
 .vault-page {
-  background: #f5f4f0;
+  background: #ffffff;
   padding: 42px 0 68px;
   min-height: 720px;
 }
@@ -3404,7 +3404,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 10px;
   border: 1px solid #d6c9ad;
-  background: #f5f4f0;
+  background: #ffffff;
   padding: 12px 15px;
   border-radius: 4px;
   font-size: 9px;
@@ -3428,7 +3428,7 @@ textarea:focus-visible {
   padding: 22px 26px;
   border: 1px solid #d6c9ad;
   border-radius: 5px;
-  background: #f5f4f0;
+  background: #ffffff;
 }
 .stat-icon {
   width: 44px;
@@ -3436,7 +3436,7 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f5f4f0;
+  background: #ffffff;
   border-radius: 50%;
   color: #687b87;
 }
@@ -3492,7 +3492,7 @@ textarea:focus-visible {
   text-align: center;
 }
 .vault-sidebar-note {
-  background: #f5f4f0;
+  background: #ffffff;
   border: 1px solid #d6c9ad;
   border-radius: 5px;
   padding: 25px 21px;
@@ -3550,7 +3550,7 @@ textarea:focus-visible {
   gap: 20px;
 }
 .vault-content .empty-state {
-  background: #f5f4f0;
+  background: #ffffff;
   min-height: 370px;
 }
 .my-tools {
@@ -3563,7 +3563,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 19px;
   border: 1px solid #d6c9ad;
-  background: #f5f4f0;
+  background: #ffffff;
   border-radius: 5px;
   padding: 23px;
 }
@@ -3616,7 +3616,7 @@ textarea:focus-visible {
   color: #687b87;
 }
 .reading-history {
-  background: #f5f4f0;
+  background: #ffffff;
   border: 1px solid #d6c9ad;
   border-radius: 5px;
   padding: 6px 22px;
@@ -3640,7 +3640,7 @@ textarea:focus-visible {
   height: 30px;
   border-radius: 50%;
   color: #687b87;
-  background: #f5f4f0;
+  background: #ffffff;
 }
 .reading-history > a > div {
   flex: 1;
@@ -3684,7 +3684,7 @@ textarea:focus-visible {
 }
 .settings-card {
   border: 1px solid #d6c9ad;
-  background: #f5f4f0;
+  background: #ffffff;
   padding: 30px;
   border-radius: 5px;
 }
@@ -3723,7 +3723,7 @@ textarea:focus-visible {
   max-width: 550px;
 }
 .mfa-setup {
-  background: #f5f4f0;
+  background: #ffffff;
   border: 1px solid #d6c9ad;
   border-radius: 4px;
   padding: 23px;
@@ -3905,7 +3905,7 @@ textarea:focus-visible {
   margin-top: 13px;
 }
 .about-vaults {
-  background: #f5f4f0;
+  background: #ffffff;
   padding: 55px 0 63px;
   border-block: 1px solid #d6c9ad;
 }
@@ -3929,7 +3929,7 @@ textarea:focus-visible {
   border: 1px solid #d6c9ad;
   border-radius: 5px;
   padding: 27px;
-  background: #f5f4f0;
+  background: #ffffff;
   color: #687b87;
 }
 .content-vault-grid h3 {
@@ -3965,12 +3965,12 @@ textarea:focus-visible {
   display: flex;
   align-items: stretch;
   min-height: calc(100dvh - 115px);
-  background: #f5f4f0;
+  background: #ffffff;
 }
 .workspace-sidebar {
   width: 232px;
   flex-shrink: 0;
-  background: #f5f4f0;
+  background: #ffffff;
   border-right: 1px solid #d6c9ad;
   padding: 27px 18px 0;
   display: flex;
@@ -4025,7 +4025,7 @@ textarea:focus-visible {
   color: #526b7c;
 }
 .workspace-sidebar > nav > button:hover {
-  background: #f5f4f0;
+  background: #ffffff;
 }
 .workspace-sidebar > nav .little-dot {
   margin-left: auto;
@@ -4132,7 +4132,7 @@ textarea:focus-visible {
   margin-bottom: 25px;
 }
 .dashboard-stat {
-  background: #f5f4f0;
+  background: #ffffff;
   border: 1px solid #d6c9ad;
   border-radius: 5px;
   padding: 19px 21px;
@@ -4176,7 +4176,7 @@ textarea:focus-visible {
   color: #687b87;
 }
 .workspace-card {
-  background: #f5f4f0;
+  background: #ffffff;
   border: 1px solid #d6c9ad;
   border-radius: 5px;
   margin-bottom: 24px;
@@ -4217,7 +4217,7 @@ table {
   line-height: 1.65;
 }
 thead {
-  background: #f5f4f0;
+  background: #ffffff;
 }
 th {
   font-size: 6px;
@@ -4265,7 +4265,7 @@ td.table-money {
   border: 1px solid #d6c9ad;
   border-radius: 3px;
   padding: 5px 7px;
-  background: #f5f4f0;
+  background: #ffffff;
   color: #687b87;
 }
 .status:before {
@@ -4276,14 +4276,14 @@ td.table-money {
   background: currentColor;
 }
 .status-pending {
-  background: #f5f4f0;
+  background: #ffffff;
   border-color: #d6c9ad;
   color: #687b87;
 }
 .status-draft,
 .status-refunded_demo,
 .status-void {
-  background: #f5f4f0;
+  background: #ffffff;
   border-color: #d6c9ad;
   color: #687b87;
 }
@@ -4293,7 +4293,7 @@ td.table-money {
   color: #687b87;
 }
 .status-paid_demo {
-  background: #f5f4f0;
+  background: #ffffff;
   color: #687b87;
   border-color: #d6c9ad;
 }
@@ -4328,7 +4328,7 @@ td.table-money {
   gap: 10px;
   padding: 17px 24px;
   border-top: 1px solid #d6c9ad;
-  background: #f5f4f0;
+  background: #ffffff;
   color: #687b87;
 }
 .dashboard-tip > svg {
@@ -4377,7 +4377,7 @@ td.table-money {
 }
 .revenue-card {
   padding: 25px 26px;
-  background: #f5f4f0;
+  background: #ffffff;
 }
 .revenue-card > .eyebrow {
   font-size: 6px;
@@ -4473,7 +4473,7 @@ td.table-money {
 }
 .admin-list-toolbar > .search-input {
   width: 330px;
-  background: #f5f4f0;
+  background: #ffffff;
 }
 .admin-list-toolbar > .small {
   font-size: 8px;
@@ -4678,7 +4678,7 @@ td.table-money {
 .status-select {
   font-size: 8px;
   color: #687b87;
-  background: #f5f4f0;
+  background: #ffffff;
   border: 1px solid #d6c9ad;
   padding: 7px;
   border-radius: 3px;
@@ -4690,7 +4690,7 @@ td.table-money {
   gap: 12px;
   padding: 19px 22px;
   margin-bottom: 21px;
-  background: #f5f4f0;
+  background: #ffffff;
   border: 1px solid #d6c9ad;
   border-radius: 5px;
   color: #687b87;
@@ -4732,7 +4732,7 @@ td.table-money {
 .small-tabs {
   display: flex;
   gap: 3px;
-  background: #f5f4f0;
+  background: #ffffff;
   border: 1px solid #d6c9ad;
   padding: 3px;
   border-radius: 4px;
@@ -4747,7 +4747,7 @@ td.table-money {
   color: #687b87;
 }
 .small-tabs button.active {
-  background: #f5f4f0;
+  background: #ffffff;
   color: #687b87;
 }
 .article-editor-textarea {
@@ -4772,7 +4772,7 @@ td.table-money {
   max-height: 400px;
   overflow: auto;
   padding: 21px 26px;
-  background: #f5f4f0;
+  background: #ffffff;
 }
 .editor-preview > p {
   font-size: 12px;
@@ -4902,7 +4902,7 @@ td.table-money {
   color: #687b87;
 }
 .legal-bottom {
-  background: #f5f4f0;
+  background: #ffffff;
   border: 1px solid #d6c9ad;
   border-radius: 5px;
   display: flex;
@@ -10238,7 +10238,7 @@ td small {
   .article-body > blockquote {
     break-inside: avoid;
     padding: 15px;
-    background: #f5f4f0;
+    background: #ffffff;
   }
   .article-body > blockquote p {
     font-size: 14pt;

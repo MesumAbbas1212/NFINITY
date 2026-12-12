@@ -39,18 +39,6 @@ export const brandOverview = {
           "Knowledge Vault",
           "turns useful knowledge into ebooks, guides, and practical resources.",
         ],
-        [
-          "Creative Vault",
-          "explores digital art, wallpapers, and original creative work.",
-        ],
-        [
-          "Wedding Vault",
-          "provides cards, invitations, and related digital designs.",
-        ],
-        [
-          "Technology Vault",
-          "develops digital tools, SaaS, and technology-based solutions.",
-        ],
       ],
       closing:
         "Each Vault exists because something deserves to be built for it.",

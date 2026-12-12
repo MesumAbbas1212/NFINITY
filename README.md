@@ -65,7 +65,7 @@ The product-detail screen no longer shows the Standard/Premium selector or price
 
 The cart stores only selected product IDs in browser local storage, survives a refresh, prevents duplicate copies, and supports removal. A server quote supplies current catalog prices. Checkout requires an account, verifies active items and prices on the server, and writes all orders atomically. Reusing the same cart checkout reference does not create duplicate orders. Mixed/changed requests or another user's checkout reference are rejected. Single-item checkout opens its receipt; multiple items open the protected downloads in the personal vault. **Payment is still simulated.** Cart selections are browser-local, not an account-synchronized cart service.
 
-The existing artwork was preserved and enlarged/sharpened into responsive, 4K-sized WebP assets. **This is upscaling, not recovery of genuine native-4K detail.** The larger supplied logo replaces the tiny masthead/footer logo and the featured banner's logo stamp. Responsive sources are reused across Home, About, product cards, the gallery, cart, and checkout. The embedded lettering/artwork has not been generatively redesigned.
+The existing artwork was preserved and enlarged/sharpened into responsive, 4K-sized WebP assets. **This is upscaling, not recovery of genuine native-4K detail.** The header and footer use the transparent logo from `resources/brand/logo-master.png`. The favicon uses only its infinity mark. Responsive sources are reused across Home, About, product cards, the gallery, cart, and checkout. The embedded lettering/artwork has not been generatively redesigned.
 
 See `docs/CART-AND-HD.md`. The downloadable product PDFs and their backend prices are unchanged.
 
@@ -89,7 +89,7 @@ To check the source against the PDF, install `pypdf` and run `python scripts/che
 
 ## About-page reading pane
 
-The “THE PURPOSE BEHIND THE VAULT” section uses the exact overview pasted in the change request, including all five Vault descriptions. Its headings stay above the scrollable body, and the full left column and mountain image share a 480px height. The reading pane uses a thin `#d4af37` scrollbar, contained wheel scrolling, and keyboard access. Mobile layouts retain their responsive stacking, and printing exposes the full text.
+The “THE PURPOSE BEHIND THE VAULT” section uses the exact overview pasted in the change request, including both Vault descriptions. Its headings stay above the scrollable body, and the full left column and mountain image share a 480px height. The reading pane uses a thin `#d4af37` scrollbar, contained wheel scrolling, and keyboard access. Mobile layouts retain their responsive stacking, and printing exposes the full text.
 
 The content lives in `src/content/brand-overview.js`, rendered by `src/components/BrandOverview.jsx`. Change `--brand-story-height` in `src/theme/reference.css` to resize both columns together. See `docs/ABOUT-OVERVIEW.md`.
 
@@ -103,15 +103,15 @@ To verify the content against the PDF, install `pypdf` and run `python scripts/i
 
 ## Reference fidelity and motion
 
-`src/theme/palette.json` records the sampled palette:
+`src/theme/palette.json` records the reference palette with the current white and gold brand overrides:
 
 | Role             | Color                 |
 | ---------------- | --------------------- |
 | Navy             | `#031c30`             |
 | Deep navy        | `#011627`             |
 | Header endpoints | `#02162e` → `#153147` |
-| Ivory            | `#f5f4f0`             |
-| Gold             | `#e5b052`             |
+| White paper      | `#ffffff`             |
+| Gold             | `#cf8b19`             |
 | Bright CTA gold  | `#f3bc5f`             |
 
 The desktop homepage follows the 853×1280 reference composition. The site uses live HTML text, links, and forms—not a screenshot pretending to be a website. `src/theme/reference.css` applies the design to all other screens and includes responsive adaptations.

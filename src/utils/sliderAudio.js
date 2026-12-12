@@ -1,13 +1,14 @@
-// Soft, muted Web Audio API pitch-scaled tick feedback for the "You Choose the Price" slider.
-// Triggers strictly on discrete integer dollar increments/decrements, scaling smoothly from
-// 400Hz (at max price $55) upward to 800Hz (at min price $15) as price is reduced.
+import {
+  SLIDER_MIN_PRICE,
+  SLIDER_MAX_PRICE,
+} from "../../shared/slider-pricing.js";
+export * from "../../shared/slider-pricing.js";
 
-export const SLIDER_MIN_PRICE = 15;
-export const SLIDER_MAX_PRICE = 55;
-export const SLIDER_DEFAULT_PRICE = 35;
+// Always open at the midpoint ($38), even when the price bounds change.
+export const SLIDER_DEFAULT_PRICE = (SLIDER_MIN_PRICE + SLIDER_MAX_PRICE) / 2;
 export const SLIDER_ORIGINAL_PRICE = 55;
-export const SLIDER_SPECIAL_DISCOUNT = 5;
 
+// Each discrete dollar step plays a soft tick, from 400 Hz at $55 to 800 Hz at $21.
 let sharedAudioContext = null;
 
 export function computeSliderFrequency(
