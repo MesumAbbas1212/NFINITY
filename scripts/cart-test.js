@@ -47,6 +47,10 @@ try {
   });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (message) => {
+    if (["warning", "error"].includes(message.type()))
+      errors.push(message.text());
+  });
 
   await page.goto(base + "/products", { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
@@ -209,7 +213,23 @@ try {
     page.getByRole("heading", { name: "Choose Your Payment Method" }),
   ).toBeVisible();
   await expect(page.getByTestId("step2-total-usd")).toHaveText("$20.00");
-  await expect(page.locator(".cart-provider-card")).toHaveCount(5);
+  const tabs = page.getByRole("tab");
+  const cards = page.locator(".cart-provider-card");
+  const selectedMethod = cards.locator("input:checked");
+  await expect(tabs).toHaveCount(3);
+  await expect(cards).toHaveCount(3);
+  await expect(cards.locator(".cart-provider-text strong")).toHaveText([
+    "Payoneer",
+    "USDT",
+    "Bank Transfer",
+  ]);
+  await expect(selectedMethod).toHaveValue("payoneer");
+  await expect(cards.nth(1).locator("small")).toHaveText(
+    "Fast. Secure. Global.",
+  );
+  const coins = cards.nth(1).locator(".cart-coin");
+  await expect(coins).toHaveText(["₿", "Ξ", "₮"]);
+  for (const coin of await coins.all()) await expect(coin).toBeVisible();
   await expect(page.locator(".cart-need-help")).toContainText("Contact us");
   await page.screenshot({
     path: path.join(out, "cart-step2-desktop.png"),
@@ -240,15 +260,22 @@ try {
   await expect(page.getByTestId("cart-step-2")).toBeVisible();
   await expect(page.getByTestId("step2-total-usd")).toHaveText("$20.00");
 
-  // Select Payoneer (default International) or Crypto and complete checkout -> real PDF download
-  await page.getByRole("tab", { name: /Crypto/i }).click();
-  await expect(page.locator(".cart-provider-card.is-selected")).toContainText(
-    "Bitcoin, Ethereum, USDT & More",
-  );
-  await page.getByRole("tab", { name: /International/i }).click();
-  await expect(page.locator(".cart-provider-card.is-selected")).toContainText(
-    "Payoneer",
-  );
+  // Each tab should select its matching provider without changing the USD total.
+  for (const [index, name, method] of [
+    [1, "Crypto", "crypto"],
+    [2, "Bank", "bank"],
+    [0, "International", "payoneer"],
+  ]) {
+    const tab = tabs.nth(index);
+    await expect(tab).toHaveAccessibleName(name);
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+    await expect(selectedMethod).toHaveValue(method);
+    await expect(page.getByTestId("step2-total-usd")).toHaveText("$20.00");
+    await expect(page.locator(".cart-step2-summary-card")).not.toContainText(
+      "PKR",
+    );
+  }
 
   await page.getByRole("button", { name: /Pay Now/i }).click();
   await page.waitForURL("**/orders/NV-*");
@@ -277,25 +304,30 @@ try {
     "✓ Two-step checkout, category tabs, Payoneer order ($20 net), real PDF delivery, and post-purchase cart clear verified",
   );
 
-  // Direct API idempotency, slider bounds validation, and method coverage (payoneer, easypaisa, jazzcash, bank, crypto)
+  // Direct API idempotency, slider bounds validation, and method coverage (payoneer, bank, crypto)
   const member = new Client();
   await member.req("POST", "/api/auth/register", {
     name: "API Cart Buyer",
     email: `${prefix}-api@example.test`,
     password: "SafeMemberPass!2026",
   });
-  await member.req(
-    "POST",
-    "/api/cart/checkout",
-    {
-      productIds: [1],
-      currency: "USD",
-      method: "easypaisa",
-      chosenPriceUsd: 35,
-      idempotencyKey: crypto.randomUUID(),
-    },
-    [400],
-  );
+  // Removed local-wallet methods must be rejected by the schema, even with PKR.
+  for (const method of ["easypaisa", "jazzcash"]) {
+    for (const currency of ["USD", "PKR"]) {
+      await member.req(
+        "POST",
+        "/api/cart/checkout",
+        {
+          productIds: [1],
+          currency,
+          method,
+          chosenPriceUsd: 35,
+          idempotencyKey: crypto.randomUUID(),
+        },
+        [400],
+      );
+    }
+  }
   await member.req(
     "POST",
     "/api/cart/checkout",
@@ -313,7 +345,7 @@ try {
   const first = await member.req("POST", "/api/cart/checkout", {
     productIds: [1, 2],
     currency: "PKR",
-    method: "easypaisa",
+    method: "crypto",
     chosenPriceUsd: 35,
     idempotencyKey: idem,
   });
@@ -322,7 +354,7 @@ try {
   const replay = await member.req("POST", "/api/cart/checkout", {
     productIds: [1, 2],
     currency: "PKR",
-    method: "easypaisa",
+    method: "crypto",
     chosenPriceUsd: 35,
     idempotencyKey: idem,
   });
@@ -336,7 +368,7 @@ try {
     {
       productIds: [1],
       currency: "PKR",
-      method: "easypaisa",
+      method: "crypto",
       chosenPriceUsd: 35,
       idempotencyKey: idem,
     },
@@ -374,10 +406,10 @@ try {
     page.getByRole("heading", { name: "Your cart is quiet right now." }),
   ).toBeVisible();
   console.log(
-    "✓ Server-side slider bounds, idempotent replay, Easypaisa/Crypto support, and unavailable-item recovery verified",
+    "✓ Server-side slider bounds, idempotent replay, crypto checkout, removed wallet rejection, and unavailable-item recovery verified",
   );
 
-  // Responsive checks across 1440, 768, 390, and 320px for Products, Step 1, and Step 2
+  // Responsive checks across 1440, 1024, 768, 390, and 320px for Products, Step 1, and Step 2
   await page.goto(base + "/products/the-hard-thing-first", {
     waitUntil: "networkidle",
   });
@@ -385,6 +417,7 @@ try {
   await page.waitForURL("**/cart");
   for (const [w, h] of [
     [1440, 1000],
+    [1024, 900],
     [768, 1024],
     [390, 844],
     [320, 740],

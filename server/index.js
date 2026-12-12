@@ -608,14 +608,7 @@ app.post("/api/cart/quote", (req, res) => {
     demoMode: DEMO_MODE,
   });
 });
-const checkoutMethodSchema = z.enum([
-  "card",
-  "payoneer",
-  "jazzcash",
-  "easypaisa",
-  "bank",
-  "crypto",
-]);
+const checkoutMethodSchema = z.enum(["card", "payoneer", "bank", "crypto"]);
 const chosenPriceSchema = z.number().int().min(15).max(55).optional();
 function resolveCheckoutTotal(product, currency, chosenPriceUsd) {
   if (typeof chosenPriceUsd === "number") {
@@ -640,11 +633,6 @@ app.post("/api/cart/checkout", requireAuth, formLimiter, (req, res) => {
       "Payments are not connected yet. Please check back when the store launches.",
       503,
     );
-  if (
-    ["jazzcash", "easypaisa"].includes(body.method) &&
-    body.currency !== "PKR"
-  )
-    return fail(res, "Select PKR for JazzCash or Easypaisa.");
   const result = db.transaction(() => {
     const prefix = "cart:" + body.idempotencyKey + ":";
     const existing = db
@@ -751,11 +739,6 @@ app.post("/api/checkout", requireAuth, formLimiter, (req, res) => {
     .prepare("SELECT * FROM products WHERE id=? AND active=1")
     .get(body.productId);
   if (!p) return fail(res, "This tool is not available.", 404);
-  if (
-    ["jazzcash", "easypaisa"].includes(body.method) &&
-    body.currency !== "PKR"
-  )
-    return fail(res, "Select PKR for JazzCash or Easypaisa.");
   const existing = db
     .prepare("SELECT * FROM orders WHERE idempotency_key=?")
     .get(body.idempotencyKey);

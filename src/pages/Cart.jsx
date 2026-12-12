@@ -16,7 +16,6 @@ import {
   Plus,
   ShieldCheck,
   ShoppingBag,
-  Smartphone,
   Trash2,
   Zap,
 } from "lucide-react";
@@ -43,9 +42,8 @@ import {
 
 const PAYMENT_CATEGORIES = [
   { id: "international", label: "International", defaultMethod: "payoneer" },
-  { id: "local", label: "Local", defaultMethod: "easypaisa" },
-  { id: "bank", label: "Bank", defaultMethod: "bank" },
   { id: "crypto", label: "Crypto", defaultMethod: "crypto" },
+  { id: "bank", label: "Bank", defaultMethod: "bank" },
 ];
 
 const PAYMENT_PROVIDERS = [
@@ -56,28 +54,16 @@ const PAYMENT_PROVIDERS = [
     subtitle: "Global transfers. Local withdrawal.",
   },
   {
-    id: "easypaisa",
-    category: "local",
-    title: "Easypaisa",
-    subtitle: "Pay with your Easypaisa account.",
-  },
-  {
-    id: "jazzcash",
-    category: "local",
-    title: "JazzCash",
-    subtitle: "Quick and secure mobile payment.",
+    id: "crypto",
+    category: "crypto",
+    title: "USDT",
+    subtitle: "Fast. Secure. Global.",
   },
   {
     id: "bank",
     category: "bank",
     title: "Bank Transfer",
     subtitle: "All major banks supported.",
-  },
-  {
-    id: "crypto",
-    category: "crypto",
-    title: "Bitcoin, Ethereum, USDT & More",
-    subtitle: "Fast. Secure. Global.",
   },
 ];
 
@@ -116,31 +102,6 @@ function ProviderLogo({ id }) {
       </span>
     );
   }
-  if (id === "easypaisa") {
-    return (
-      <span
-        className="cart-provider-logo cart-provider-logo--easypaisa"
-        aria-hidden="true"
-      >
-        <span className="cart-ep-badge">
-          <span className="cart-ep-dot" />
-          ep
-        </span>
-      </span>
-    );
-  }
-  if (id === "jazzcash") {
-    return (
-      <span
-        className="cart-provider-logo cart-provider-logo--jazzcash"
-        aria-hidden="true"
-      >
-        <span className="cart-jc-badge">
-          Jazz<span>Cash</span>
-        </span>
-      </span>
-    );
-  }
   if (id === "bank") {
     return (
       <span
@@ -165,9 +126,14 @@ function ProviderLogo({ id }) {
 
 function CategoryIcon({ id }) {
   if (id === "international") return <Globe size={14} />;
-  if (id === "local") return <Smartphone size={14} />;
   if (id === "bank") return <Landmark size={14} />;
-  return <span className="cart-tab-crypto-glyph">₿</span>;
+  if (id === "crypto")
+    return (
+      <span className="cart-tab-crypto-glyph" aria-hidden="true">
+        ₿
+      </span>
+    );
+  return null;
 }
 
 export function Cart() {
@@ -381,7 +347,7 @@ export function Cart() {
         accent={isStep2Active ? "Your Order." : "Your Price."}
         description={
           isStep2Active
-            ? "Select an international, local, bank, or crypto option for instant digital access."
+            ? "Select an international, crypto, or bank payment option for instant digital access."
             : "Adjust what feels fair for your daily discipline planner before secure checkout."
         }
       />

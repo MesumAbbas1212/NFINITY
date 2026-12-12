@@ -776,7 +776,7 @@
 
 .cart-method-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   padding: 6px;
   border-radius: 12px;
@@ -1278,8 +1278,8 @@
     order: -1;
   }
 
-  .cart-method-tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .cart-method-tab {
+    padding-inline: 6px;
   }
 }
 

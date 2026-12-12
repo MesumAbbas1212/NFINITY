@@ -104,14 +104,19 @@ try {
   await page.getByRole("button", { name: "Add to cart", exact: true }).click();
   await page.waitForURL("**/cart");
   await page.getByRole("button", { name: /PROCEED TO CHECKOUT/i }).click();
-  await page.getByRole("tab", { name: /Local/i }).click();
-  await page.locator(".cart-provider-card", { hasText: "JazzCash" }).click();
+  await page.locator(".cart-provider-card", { hasText: "USDT" }).click();
+  await expect(page.getByRole("tab", { name: "Crypto" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await page.getByRole("button", { name: /Pay Now/i }).click();
   await page.waitForURL("**/orders/NV-*");
   const orderId = new URL(page.url()).pathname.split("/").pop();
   await expect(
     page.getByRole("heading", { name: /A little structure/ }),
   ).toBeVisible();
+  await expect(page.locator(".order-receipt")).toContainText("Method: Crypto");
+  await expect(page.locator(".receipt-item strong")).toHaveText("$30");
   const downloadEvent = page.waitForEvent("download");
   await page
     .getByRole("link", { name: "Download planner", exact: true })
@@ -129,7 +134,7 @@ try {
   await go("/vault?tab=tools");
   await expect(page.locator(".my-tool")).toHaveCount(1);
   console.log(
-    "✓ Planner preview, PKR/JazzCash demo checkout, real PDF download, and purchase history",
+    "✓ Planner preview, USD/USDT demo checkout, real PDF download, and purchase history",
   );
 
   await go("/newsletter");
