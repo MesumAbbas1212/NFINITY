@@ -193,17 +193,26 @@ try {
     await expectPrice(value, color);
   }
 
-  // Refresh persistence + duplicate add protection
+  // Reloading keeps the item but resets the price to the midpoint.
   await slider.fill("25");
   await page.reload({ waitUntil: "networkidle" });
   await expect(page.locator(".cart-item")).toHaveCount(1);
-  await expectPrice(25, "rgb(154, 233, 204)");
+  await expectPrice(35, neutral);
+  await expect(slider).toHaveValue("35");
+  await expect(page.locator(".cart-range-wrap")).toHaveCSS(
+    "--slider-pct",
+    "50%",
+  );
+
+  // Adding the same item again must not duplicate it. Choose $25 for checkout.
   await page.goto(base + "/products/the-hard-thing-first", {
     waitUntil: "networkidle",
   });
   await page.getByRole("button", { name: "Add to cart", exact: true }).click();
   await page.waitForURL("**/cart");
   await expect(page.locator(".cart-item")).toHaveCount(1);
+  await slider.fill("25");
+  await expectPrice(25, "rgb(154, 233, 204)");
   await page.screenshot({
     path: path.join(out, "cart-step1-desktop.png"),
     fullPage: true,

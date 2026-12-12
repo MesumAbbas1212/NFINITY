@@ -13,7 +13,6 @@ import {
 } from "../utils/sliderAudio";
 
 const STORAGE_KEY = "nfynyty_cart_v1";
-const PRICE_STORAGE_KEY = "nfynyty_cart_price_v1";
 const CartContext = createContext(null);
 
 function normalizeIds(raw) {
@@ -45,19 +44,9 @@ function readStoredCart() {
   }
 }
 
-function readStoredPrice() {
-  if (typeof window === "undefined") return SLIDER_DEFAULT_PRICE;
-  try {
-    const saved = window.localStorage.getItem(PRICE_STORAGE_KEY);
-    return saved === null ? SLIDER_DEFAULT_PRICE : normalizePrice(saved);
-  } catch {
-    return SLIDER_DEFAULT_PRICE;
-  }
-}
-
 export function CartProvider({ children }) {
   const [ids, setIds] = useState(readStoredCart);
-  const [chosenPrice, setChosenPriceState] = useState(readStoredPrice);
+  const [chosenPrice, setChosenPriceState] = useState(SLIDER_DEFAULT_PRICE);
 
   useEffect(() => {
     try {
@@ -66,16 +55,8 @@ export function CartProvider({ children }) {
   }, [ids]);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(PRICE_STORAGE_KEY, String(chosenPrice));
-    } catch {}
-  }, [chosenPrice]);
-
-  useEffect(() => {
     const sync = (event) => {
       if (event.key === STORAGE_KEY) setIds(readStoredCart());
-      if (event.key === PRICE_STORAGE_KEY)
-        setChosenPriceState(readStoredPrice());
     };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
