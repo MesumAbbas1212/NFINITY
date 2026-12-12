@@ -176,7 +176,7 @@ export function Cart() {
       setQuote({
         products: [],
         unavailableIds: [],
-        totals: { USD: 0, PKR: 0 },
+        totals: { USD: 0 },
         demoMode: true,
       });
       setLoading(false);
@@ -262,14 +262,6 @@ export function Cart() {
   const subtotalUsd = chosenPrice + extraUsd;
   const finalUsd =
     Math.max(10, chosenPrice - SLIDER_SPECIAL_DISCOUNT) + extraUsd;
-  const extraPkrMinor = extraProducts.reduce(
-    (sum, item) => sum + item.price_pkr,
-    0,
-  );
-  const finalPkrMinor =
-    Math.max(10, chosenPrice - SLIDER_SPECIAL_DISCOUNT) * 280 * 100 +
-    extraPkrMinor;
-  const isLocalMobile = method === "easypaisa" || method === "jazzcash";
 
   const submitPayment = async () => {
     if (!products.length || unavailableIds.length > 0) return;
@@ -283,7 +275,7 @@ export function Cart() {
     setBusy(true);
     setCheckoutError("");
     try {
-      const currency = isLocalMobile ? "PKR" : "USD";
+      const currency = "USD";
       const response = await api("/api/cart/checkout", {
         method: "POST",
         body: {
@@ -855,13 +847,6 @@ export function Cart() {
                           ${finalUsd.toFixed(2)}
                         </strong>
                       </div>
-
-                      {isLocalMobile && (
-                        <p className="cart-local-pkr-note">
-                          Local mobile wallet settlement:{" "}
-                          <strong>{money(finalPkrMinor, "PKR")}</strong>
-                        </p>
-                      )}
 
                       <div className="cart-summary-secure-box">
                         <ShieldCheck size={18} />

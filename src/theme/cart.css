@@ -874,36 +874,6 @@
   letter-spacing: -0.2px;
 }
 
-.cart-ep-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-family: var(--sans);
-  font-size: 16px;
-  font-weight: 800;
-  color: #0a2540;
-  letter-spacing: -0.5px;
-}
-
-.cart-ep-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #1bbf6b;
-}
-
-.cart-jc-badge {
-  font-family: var(--sans);
-  font-size: 13px;
-  font-weight: 800;
-  color: #b71c1c;
-  letter-spacing: -0.3px;
-}
-
-.cart-jc-badge span {
-  color: #d97706;
-}
-
 .cart-provider-logo--bank {
   color: #081627;
 }
@@ -1135,12 +1105,6 @@
   font-size: 26px;
   font-weight: 700;
   color: #081627;
-}
-
-.cart-local-pkr-note {
-  margin: -6px 0 14px;
-  font-size: 12px;
-  color: #526170;
 }
 
 .cart-summary-secure-box {
