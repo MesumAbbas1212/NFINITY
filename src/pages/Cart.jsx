@@ -70,7 +70,7 @@ function stepTones(value) {
   };
 }
 
-// Reveal only the banner below the midpoint; the discount always applies.
+// Fade the banner and summary row together; the discount always applies.
 function offerReveal(value) {
   return Math.max(
     0,
@@ -661,7 +661,8 @@ export function Cart() {
                       <div>
                         <strong>You have unlocked a special offer!</strong>
                         <span>
-                          Additional discount applied: {SPECIAL_DISCOUNT_LABEL}
+                          Additional discount applied:{" "}
+                          <bdi>{SPECIAL_DISCOUNT_LABEL}</bdi>
                         </span>
                       </div>
                     </div>
@@ -696,7 +697,11 @@ export function Cart() {
                         <strong>${(item.price_usd / 100).toFixed(2)}</strong>
                       </div>
                     ))}
-                    <div className="cart-summary-row cart-summary-row--discount">
+                    <div
+                      className="cart-summary-row cart-summary-row--discount"
+                      style={{ opacity: reveal }}
+                      aria-hidden={reveal === 0 ? "true" : undefined}
+                    >
                       <span>
                         <CheckCircle2 size={15} />
                         Special Offer Discount

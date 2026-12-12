@@ -589,6 +589,10 @@
   font-weight: 500;
 }
 
+.cart-special-banner-left bdi {
+  white-space: nowrap;
+}
+
 .cart-special-total {
   display: inline-flex;
   align-items: center;
@@ -1223,6 +1227,10 @@
     transition:
       opacity 120ms linear,
       transform 120ms linear;
+  }
+
+  .cart-summary-row--discount {
+    transition: opacity 120ms linear;
   }
 
   .cart-proceed-btn,

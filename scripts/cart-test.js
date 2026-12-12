@@ -126,8 +126,15 @@ try {
   const slider = page.getByRole("slider", { name: "You Choose the Price" });
   const steps = page.locator(".cart-slider-step");
   const offer = page.locator(".cart-special-banner");
-  const chooserHeight = () =>
-    page.locator(".cart-price-chooser").evaluate((el) => el.offsetHeight);
+  const discountRow = page.locator(".cart-summary-row--discount");
+  const priceLayout = () =>
+    page
+      .locator(
+        ".cart-price-chooser, .cart-special-banner, .cart-summary-row--discount, .cart-summary-total",
+      )
+      .evaluateAll((elements) =>
+        elements.map((el) => [el.offsetTop, el.offsetHeight]),
+      );
   const expectReveal = async (element, opacity) => {
     await expect
       .poll(async () => {
@@ -161,15 +168,18 @@ try {
       track.includes(color),
       `Unexpected track fill at $${value}: ${track}`,
     );
-    await expectReveal(offer, opacity);
+    await Promise.all([
+      expectReveal(offer, opacity),
+      expectReveal(discountRow, opacity),
+    ]);
+    await expect(page.locator(".cart-summary-total")).toHaveCSS("opacity", "1");
+    await expect(page.getByTestId("step1-total-usd")).toHaveCSS("opacity", "1");
   };
   const neutral = "rgb(255, 255, 255)";
   await expect(slider).toHaveAttribute("min", "21");
   await expect(slider).toHaveAttribute("max", "55");
   await expect(offer).toContainText("−$6.00");
-  await expect(page.locator(".cart-summary-row--discount strong")).toHaveText(
-    "−$6.00",
-  );
+  await expect(discountRow.locator("strong")).toHaveText("−$6.00");
   await expect(page.locator(".cart-chosen-price")).toHaveAttribute(
     "aria-live",
     "polite",
@@ -188,10 +198,10 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await expectPrice(38, neutral);
 
-  // Verify Web Audio API pitch-scaled tick triggers strictly on discrete changes and scales upward as price decreases
-  await page
-    .getByRole("button", { name: "Decrease chosen price", exact: true })
-    .click();
+  // Four $1 decrements from $38 to $34 must produce four ascending ticks.
+  const decrease = page.getByRole("button", { name: "Decrease chosen price" });
+  const increase = page.getByRole("button", { name: "Increase chosen price" });
+  await decrease.click();
   const tint37 = "rgb(240, 249, 244)";
   await expectPrice(37, tint37, 1 / 17, tint37, neutral);
   const tick37 = await page.evaluate(() => window.__nfynytyLastTick);
@@ -199,16 +209,20 @@ try {
   assert.equal(tick37.count, 1);
   assert.equal(tick37.frequency, 611.76);
 
-  await page.getByRole("button", { name: "Increase chosen price" }).click();
-  await expectPrice(38, neutral);
-
-  await slider.fill("34");
+  for (let i = 0; i < 3; i++) await decrease.click();
   const tint34 = "rgb(195, 232, 212)";
   await expectPrice(34, tint34, 4 / 17, tint34, neutral);
   await expect(page.getByTestId("step1-total-usd")).toHaveText("$28.00");
   const tick34 = await page.evaluate(() => window.__nfynytyLastTick);
   assert.equal(tick34.price, 34);
+  assert.equal(tick34.count, 4);
   assert.equal(tick34.frequency, 647.06);
+
+  for (let i = 0; i < 4; i++) await increase.click();
+  await expectPrice(38, neutral);
+  const tick38 = await page.evaluate(() => window.__nfynytyLastTick);
+  assert.equal(tick38.count, 8);
+  assert.equal(tick38.frequency, 600);
 
   await slider.fill("25");
   const tint25 = "rgb(60, 181, 116)";
@@ -225,6 +239,7 @@ try {
   await expect(page.getByTestId("step1-total-usd")).toHaveText("$19.00");
   const tick25 = await page.evaluate(() => window.__nfynytyLastTick);
   assert.equal(tick25.price, 25);
+  assert.equal(tick25.count, 9);
   assert.equal(tick25.frequency, 752.94);
   assert(
     tick25.frequency > tick34.frequency,
@@ -541,14 +556,25 @@ try {
     ]) {
       await page.goto(base + route, { waitUntil: "networkidle" });
       if (route === "/cart") {
-        // Revealing/hiding the offer must not move the order summary.
-        const height = await chooserHeight();
+        // The entrance transform temporarily makes the panel the offset parent.
+        await expect(page.getByTestId("cart-step-1")).toHaveCSS(
+          "transform",
+          "none",
+        );
+        const amount = offer.getByText("−$6.00", { exact: true });
+        assert.equal(
+          await amount.evaluate((el) => el.getClientRects().length),
+          1,
+          `Discount amount split across lines at ${w}px`,
+        );
+        // Neither the banner nor the discount row may collapse or move the total.
+        const layout = await priceLayout();
         for (const key of ["Home", "End"]) {
           await slider.press(key);
-          assert.equal(
-            await chooserHeight(),
-            height,
-            `Slider resized at ${w}px`,
+          assert.deepEqual(
+            await priceLayout(),
+            layout,
+            `Price layout shifted at ${w}px`,
           );
         }
       }
