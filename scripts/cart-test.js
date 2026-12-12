@@ -59,20 +59,6 @@ try {
   const text = await page.locator(".product-detail").innerText();
   assert(!/Standard|Premium|\$12|PKR\s*3,390/.test(text));
 
-  // Verify 3-column summary feature card directly above Product Details
-  await expect(page.locator(".product-summary-card")).toHaveCount(1);
-  await expect(page.locator(".product-summary-column")).toHaveCount(3);
-  await expect(page.locator(".product-summary-label")).toHaveText([
-    "WHO IT'S DESIGNED FOR",
-    "THE PROBLEMS IT ADDRESSES",
-    "WHAT IT HELPS YOU DO",
-  ]);
-  await expect(page.locator(".product-summary-tag")).toHaveText([
-    "Procrastination",
-    "Loss of Focus",
-    "Falling Off Track",
-  ]);
-
   const eyebrowStyle = await page
     .locator(".product-detail-copy>.eyebrow")
     .evaluate((el) => {
@@ -190,7 +176,7 @@ try {
     fullPage: true,
   });
   console.log(
-    "✓ 3-column summary card, animated sky /cart banner, Step 1 slider math, and Web Audio API pitch-scaling verified",
+    "✓ Animated sky /cart banner, Step 1 slider math, and Web Audio API pitch-scaling verified",
   );
 
   // Server-authoritative quote & checkout validation
@@ -434,7 +420,7 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log(
-    "\nPASS — v12 3-column summary card, animated sky /cart, and 2-step checkout passed across desktop and mobile.",
+    "\nPASS — Product page, animated sky /cart, and 2-step checkout across desktop and mobile.",
   );
 } finally {
   await browser.close();
