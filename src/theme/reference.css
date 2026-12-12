@@ -14,6 +14,7 @@
   --white: #fffefa;
   --ink: #102a3c;
   --muted: #52616b;
+  --body-ink: #363c45;
   --green: var(--navy);
   --green-dark: var(--navy-deep);
   --soft-green: #ece8de;
@@ -3253,7 +3254,7 @@ h3 {
   margin-top: 22px;
   padding: 17px 1rem 8px 0;
   border-top: 1px solid var(--border);
-  color: var(--muted);
+  color: var(--body-ink);
   outline: none;
 }
 .brand-about-scroll:focus-visible {
@@ -3278,7 +3279,7 @@ h3 {
 .brand-about-scroll li {
   font-size: 14px;
   line-height: 1.85;
-  color: var(--muted);
+  color: var(--body-ink);
   max-width: none;
   margin: 0 0 17px;
   overflow-wrap: break-word;
@@ -3295,7 +3296,7 @@ h3 {
 .brand-about-story .brand-about-scroll > .brand-overview-lead {
   font-size: 14px;
   line-height: 1.85;
-  color: var(--muted);
+  color: var(--body-ink);
   margin: 12px 0 22px;
 }
 .brand-about-copy .eyebrow,
@@ -3340,7 +3341,7 @@ h3 {
   color: var(--brand-scrollbar-thumb);
 }
 .brand-about-scroll strong {
-  color: var(--navy);
+  color: var(--body-ink);
   font-weight: 600;
 }
 .brand-overview-section:last-child > p:last-child {

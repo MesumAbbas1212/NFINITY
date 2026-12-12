@@ -82,7 +82,7 @@
 .product-information-scroll li {
   font-size: 13px;
   line-height: 1.9;
-  color: var(--muted);
+  color: var(--body-ink);
   overflow-wrap: break-word;
 }
 .product-information-scroll p {
